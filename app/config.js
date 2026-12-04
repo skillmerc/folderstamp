@@ -3,6 +3,7 @@ export default {
   "slug": "folderstamp",
   "name": "Folderstamp",
   "version": "0.1.0",
+  "searchTitle": "Folderstamp: batch watermark photos with your logo, no upload",
   "pitch": "Your logo on every photo in the folder. Your photos never leave your computer.",
   "whoFor": "For online sellers and photographers. Watermark, resize for shop or social, and rename.",
   "steps": [
