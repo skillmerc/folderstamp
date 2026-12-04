@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" class="sk-root sk-accent-ocean" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; script-src 'self'; img-src 'self'; connect-src https://api.skillmerc.com https://api.freemius.com">
+<meta name="referrer" content="no-referrer">
+<title>Turn your AppSumo code into Folderstamp Pro</title>
+<meta name="description" content="Turn your Folderstamp deal code into a lifetime Pro license key.">
+<link rel="canonical" href="https://skillmerc.com/folderstamp/redeem/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../vendor/kit/tokens.css">
+<link rel="stylesheet" href="../vendor/kit/kit.css">
+<link rel="stylesheet" href="../landing.css">
+<link rel="stylesheet" href="redeem.css">
+<script type="module" src="redeem.js"></script>
+</head>
+<body class="lp">
+<!-- The AppSumo redeem page: one screen (task 2769, plans/appsumo/AUTO-REDEEM-PLAN.md section 5). The build fills the
+     slot below: the form when app.config.js freemius.redeemCheckoutUrl is set, else a line saying redeeming is not open
+     yet and no form. The form asks api.skillmerc.com for the key (app.config.js redeemProduct) and falls back to the
+     Freemius checkout, lifted from Rowrecipe's /rowrecipe/redeem/ (tasks 1692, 1822, 1824, 1833). -->
+<header class="lp-top"><a class="lp-brand" href="../">Folderstamp</a><a class="sk-btn sk-btn--sm" href="https://skillmerc.com/folderstamp/app/">Open the app</a></header>
+<main class="lp-main rd-main">
+  <h1 class="rd-h1">Turn your AppSumo code into Pro</h1>
+  <p class="rd-lede">Bought <strong>Folderstamp Pro</strong> on AppSumo? Paste your code and your email to get your lifetime Pro key.</p>
+  <form id="redeem" class="sk-card rd-form" data-checkout="https://checkout.freemius.com/app/47414/plan/83458/licenses/5/?billing_cycle=lifetime" data-product="folderstamp" novalidate>
+    <div class="sk-field"><label class="sk-label" for="rd-code">Deal code</label><input class="sk-input rd-code" id="rd-code" name="code" aria-describedby="redeem-msg" required autocomplete="off" spellcheck="false"></div>
+    <div class="sk-field"><label class="sk-label" for="rd-email">Email <span class="sk-muted">(we send your key here as a backup)</span></label><input class="sk-input" id="rd-email" name="email" type="email" required autocomplete="email"></div>
+    <div class="sk-field"><label class="sk-label" for="rd-name">Name <span class="sk-muted">(optional)</span></label><input class="sk-input" id="rd-name" name="fullname" autocomplete="name"></div>
+    <div class="rd-hp" aria-hidden="true"><label for="rd-website">Leave this empty</label><input id="rd-website" name="website" tabindex="-1" autocomplete="off"></div>
+    <p class="rd-actions"><button type="submit" class="sk-btn sk-btn--primary">Get my Pro key</button></p>
+    <p id="redeem-msg" class="sk-hint" role="status" aria-live="polite">Your key shows on this page and Pro turns on in this browser. No card needed. If our redeem service cannot help, we open the checkout with your code applied at USD 0.00 instead.</p>
+  </form>
+  <section id="rd-done" class="sk-card rd-form rd-done" data-name="Folderstamp" tabindex="-1" hidden>
+    <h2 class="rd-h2">Pro key ready</h2>
+    <p class="rd-note">We also emailed it to you. This page shows it once, so copy it somewhere safe.</p>
+    <p class="rd-key"><output id="sk-pro-key" data-product="folderstamp"></output><button type="button" class="sk-btn sk-btn--sm" id="rd-copy">Copy</button></p>
+    <p id="rd-pro" class="sk-hint" role="status" aria-live="polite">Turning Pro on in this browser...</p>
+    <p class="rd-actions"><a class="sk-btn sk-btn--primary" id="rd-open" href="https://skillmerc.com/folderstamp/app/">Open Folderstamp with Pro on</a></p>
+  </section>
+  <noscript><p>Without JavaScript: open the <a href="https://checkout.freemius.com/app/47414/plan/83458/licenses/5/?billing_cycle=lifetime">Pro lifetime checkout</a>, click "Have a promotional code?" and enter your code. The total drops to USD 0.00.</p></noscript>
+  <h2 class="lp-h2">Steps</h2>
+  <ol class="rd-list">
+    <li>Paste your deal code, type your email and click "Get my Pro key".</li>
+    <li>Your key shows on this page and Pro turns on in this browser. Click "Open Folderstamp with Pro on".</li>
+    <li>If our redeem service cannot be reached, the page opens the Freemius checkout with your code applied instead. Check the total is USD 0.00 and finish; your key arrives by email. Open Folderstamp, press "Pro and license", paste the key and press Activate.</li>
+  </ol>
+
+  <h2 class="lp-h2">Good to know</h2>
+  <ul class="rd-list">
+    <li>One code covers up to 5 browsers. Codes do not stack: each extra code is its own license for up to 5 browsers. To move one, press "Free this browser" on the Pro and license screen of the old browser first.</li>
+    <li>Pro adds: Unlimited photos, shop sizes with crop or pad, saved templates, rename patterns, exact placement and nudge.</li>
+    <li>Your photos never leave your device. To check Pro, Folderstamp sends your license key, a random id for this browser, the install id Freemius gave it and the app name and version to Freemius, our licensing provider. If the license server cannot be reached, Pro stays on.</li>
+    <li>To redeem, this page sends your code, your email and your name if you typed one to SKILLMERC. When a key is made, we keep the email to send your key and to find it again if you lose it.</li>
+    <li>If the Freemius screen shows a total other than USD 0.00 or asks for a card, the code was not accepted (mistyped or already used). Do not pay. Go back, check the code, or email us.</li>
+    <li>Refunds of deal codes are handled by the store you bought the code from, under its refund policy. When a code is refunded, its license is cancelled. Nothing on your device is deleted.</li>
+    <li>Stuck? Email <a href="mailto:kyle+folderstamp@skillmerc.com">kyle+folderstamp@skillmerc.com</a> with your code and we will sort it out.</li>
+  </ul>
+</main>
+<footer class="lp-foot"><span class="sk-made"><svg class="sk-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#050506"/><circle cx="14" cy="18" r="10.2" fill="#fff"/><circle cx="23.4" cy="9.2" r="6.2" fill="#050506"/><circle cx="23.4" cy="9.2" r="4.5" fill="#ff5a36"/></svg>Made by SKILLMERC</span><a href="https://skillmerc.com/privacy/folderstamp/">Privacy</a><a href="../">About Folderstamp</a><a href="mailto:kyle+folderstamp@skillmerc.com">kyle+folderstamp@skillmerc.com</a></footer>
+</body>
+</html>

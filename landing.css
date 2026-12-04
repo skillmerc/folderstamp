@@ -1,0 +1,85 @@
+/* The landing page on the SKILLMERC product kit, dark only. One focal point (the headline), the price in plain sight,
+   short page. Motion: the hero settles in over 220 ms and stays still under "reduce motion" (company/quality.md FEEL). */
+.lp { margin: 0; background: var(--sk-bg); color: var(--sk-text); font-family: var(--sk-font); -webkit-font-smoothing: antialiased; }
+.lp a { color: inherit; }
+.lp a.sk-btn--primary { color: var(--sk-on-accent); }
+.lp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1040px; margin: 0 auto; padding: 16px 24px; }
+.lp-brand { font-weight: 650; font-size: 17px; letter-spacing: -0.01em; text-decoration: none; }
+.lp-brand::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 3px; background: var(--sk-accent); vertical-align: 1px; }
+.lp-main { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.lp-hero { padding: 56px 0 40px; max-width: 760px; animation: lp-in 220ms var(--sk-ease) both; }
+.lp-what { margin: 0; font-size: clamp(32px, 5.4vw, 56px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance; }
+.lp-who { margin: 16px 0 0; font-size: clamp(17px, 2.2vw, 20px); line-height: 1.45; color: var(--sk-text-muted); text-wrap: pretty; }
+.lp-price { display: inline-block; margin: 20px 0 0; padding: 6px 12px; border: 1px solid var(--sk-line); border-radius: var(--sk-radius-lg); font-size: 15px; line-height: 1.4; color: var(--sk-text); background: var(--sk-surface); }
+.lp-price strong { color: var(--sk-accent); font-weight: 650; white-space: nowrap; }
+.lp-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+.lp-watch__icon { width: 14px; height: 14px; flex: none; color: var(--sk-accent); }
+/* The player: a kit modal made wide enough for the 1280 x 800 recording, the video at its own 16:10 shape. */
+.lp-player { width: min(960px, calc(100vw - 32px)); padding: var(--sk-space-4); }
+.lp-player[open] { animation: lp-in 200ms var(--sk-ease) both; }
+.lp-player__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: var(--sk-space-3); }
+.lp-player__title { margin: 0; }
+.lp-player__video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border: 1px solid var(--sk-line); border-radius: var(--sk-radius); background: var(--sk-bg); }
+/* Before Play: the poster with our own Play button, no native controls, so no browser loading ring is drawn over it.
+   The button is the signature moment: a still frame, one calm accent dot, a 150 ms lift on hover. Play adds the controls. */
+.lp-player__frame { position: relative; }
+.lp-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border: 1px solid var(--sk-line-strong); border-radius: var(--sk-radius-pill); background: var(--sk-surface); color: var(--sk-text); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: transform 150ms var(--sk-ease), border-color 150ms var(--sk-ease); }
+.lp-play:hover { border-color: var(--sk-accent); transform: translate(-50%, calc(-50% - 2px)); }
+.lp-play:active { transform: translate(-50%, -50%) scale(0.98); }
+.lp-play__icon { width: 34px; height: 34px; padding: 9px 8px 9px 10px; box-sizing: border-box; border-radius: 50%; background: var(--sk-accent); color: var(--sk-on-accent); flex: none; }
+.lp-play__len { font-weight: 400; color: var(--sk-text-muted); }
+.lp-play[hidden] { display: none; }
+@media (max-width: 400px) { .lp-play__len { display: none; } }
+@media (max-width: 360px) { .lp-play { padding: 6px 14px 6px 6px; font-size: 14px; gap: 8px; } .lp-play__icon { width: 30px; height: 30px; padding: 8px 7px 8px 9px; } }
+.lp-player__note { margin: var(--sk-space-3) 0 0; font-size: 14px; line-height: 1.45; color: var(--sk-text-muted); }
+.lp-trust { margin: 16px 0 0; font-size: 14px; color: var(--sk-text-muted); }
+/* Four real shots in story order: the grid full width, then the Pro shop size, the Free ZIP done and a phone in a row. */
+.lp-shots { margin: 8px 0 48px; display: grid; gap: 16px; align-items: start; }
+.lp-shot { margin: 0; border: 1px solid var(--sk-line); border-radius: var(--sk-radius-lg); overflow: hidden; background: var(--sk-surface); box-shadow: var(--sk-shadow-panel); }
+.lp-shot img { display: block; width: 100%; height: auto; }
+.lp-shot figcaption { padding: 10px 14px; font-size: 13px; line-height: 1.4; color: var(--sk-text-muted); border-top: 1px solid var(--sk-line); }
+@media (min-width: 721px) {
+  .lp-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lp-shot:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) { .lp-shot:not(:first-child) { max-width: 390px; } }
+.lp-h2 { margin: 0 0 16px; font-size: 22px; letter-spacing: -0.015em; font-weight: 650; }
+.lp-how { padding: 24px 0 40px; border-top: 1px solid var(--sk-line); }
+.lp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.lp-steps li { counter-increment: s; padding: 16px; border: 1px solid var(--sk-line); border-radius: 12px; background: var(--sk-surface); font-size: 15px; line-height: 1.45; }
+.lp-steps li::before { content: counter(s); display: block; margin-bottom: 8px; font-family: var(--sk-mono); font-size: 13px; color: var(--sk-accent); }
+.lp-plans { padding: 24px 0 48px; border-top: 1px solid var(--sk-line); }
+.lp-plan-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.lp-plan { display: flex; flex-direction: column; gap: 10px; padding: 20px; border: 1px solid var(--sk-line); border-radius: 12px; background: var(--sk-surface); }
+.lp-plan--pro { border-color: var(--sk-accent); }
+.lp-plan h3 { margin: 0; font-size: 17px; }
+.lp-plan .lp-plan__price { margin: 0; color: var(--sk-text); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.lp-plan__price span { font-size: 15px; font-weight: 400; color: var(--sk-text-muted); }
+.lp-plan p { margin: 0; color: var(--sk-text-muted); line-height: 1.45; }
+.lp-plan .lp-buy { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.lp-for { padding: 24px 0 40px; border-top: 1px solid var(--sk-line); }
+.lp-for-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.lp-for-row li { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--sk-line); border-radius: 12px; background: var(--sk-surface); font-size: 15px; line-height: 1.45; }
+.lp-for-row strong { font-weight: 650; color: var(--sk-text); }
+.lp-for-row span { color: var(--sk-text-muted); }
+.lp-faq { padding: 24px 0 48px; border-top: 1px solid var(--sk-line); max-width: 760px; }
+.lp-q { border-bottom: 1px solid var(--sk-line); }
+.lp-q summary { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; font-size: 16px; font-weight: 600; cursor: pointer; list-style: none; }
+.lp-q summary::-webkit-details-marker { display: none; }
+.lp-q summary::after { content: "+"; flex: none; font-family: var(--sk-mono); color: var(--sk-accent); transition: transform 180ms var(--sk-ease); }
+.lp-q[open] summary::after { transform: rotate(45deg); }
+.lp-q summary:focus-visible { outline: var(--sk-focus-width) solid var(--sk-accent); outline-offset: var(--sk-focus-gap); border-radius: var(--sk-radius-sm); }
+.lp-q p { margin: 0 0 16px; color: var(--sk-text-muted); line-height: 1.5; font-size: 15px; }
+.lp-soon { font-size: 14px; color: var(--sk-text-muted); }
+.lp-fine { margin: 16px 0 0; font-size: 14px; color: var(--sk-text-muted); }
+.lp-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; width: calc(100% - 48px); max-width: 992px; margin: 0 auto; padding: 24px 0; border-top: 1px solid var(--sk-line); font-size: 13px; color: var(--sk-text-muted); }
+.lp-foot a { color: var(--sk-text-muted); }
+.lp-foot a:hover { color: var(--sk-text); }
+@keyframes lp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 720px) {
+  .lp-hero { padding: 28px 0 28px; }
+  .lp-steps, .lp-plan-row, .lp-for-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) { .lp-top, .lp-main { padding-left: 16px; padding-right: 16px; } .lp-foot { width: calc(100% - 32px); } .lp-cta .sk-btn { flex: 1 1 100%; } }
+@media (max-width: 960px) and (min-width: 721px) { .lp-for-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .lp-hero, .lp-player[open] { animation: none; } .lp-play { transition: none; } .lp-q summary::after { transition: none; } }
