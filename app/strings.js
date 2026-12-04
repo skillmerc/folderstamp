@@ -44,6 +44,8 @@ export const STRINGS = {
   "licView.compare": `Free: ${APP.freeIncludes}\nPro: ${APP.proIncludes}`,
   "licView.getPro": "Get Pro",
   "licView.getProHint": `Opens the ${N} page in a new tab. You choose the plan there.`,
+  // The price beside Get Pro, from app.config.js prices (one copy of the number; REVIEW-LAUNCH-2853 S4).
+  "licView.price": APP.prices.proMonthly == null ? `${APP.prices.currency} ${APP.prices.proOnce} once` : `From ${APP.prices.currency} ${APP.prices.proMonthly} a month`,
   "licView.haveKey": "Already have a license key?",
   "licView.keyLabel": "License key",
   "licView.keyPlaceholder": "Paste your license key (sk_...)",

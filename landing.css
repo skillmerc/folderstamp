@@ -1,7 +1,7 @@
 /* The landing page on the SKILLMERC product kit, dark only. One focal point (the headline), the price in plain sight,
    short page. Motion: the hero settles in over 220 ms and stays still under "reduce motion" (company/quality.md FEEL). */
 .lp { margin: 0; background: var(--sk-bg); color: var(--sk-text); font-family: var(--sk-font); -webkit-font-smoothing: antialiased; }
-.lp a { color: inherit; }
+.lp a:not(.sk-btn) { color: inherit; } /* buttons keep the kit's colours (REVIEW-LAUNCH-2854 F1) */
 .lp a.sk-btn--primary { color: var(--sk-on-accent); }
 .lp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1040px; margin: 0 auto; padding: 16px 24px; }
 .lp-brand { font-weight: 650; font-size: 17px; letter-spacing: -0.01em; text-decoration: none; }
@@ -34,10 +34,11 @@
 .lp-player__note { margin: var(--sk-space-3) 0 0; font-size: 14px; line-height: 1.45; color: var(--sk-text-muted); }
 .lp-trust { margin: 16px 0 0; font-size: 14px; color: var(--sk-text-muted); }
 /* Four real shots in story order: the grid full width, then the Pro shop size, the Free ZIP done and a phone in a row. */
-.lp-shots { margin: 8px 0 48px; display: grid; gap: 16px; align-items: start; }
-.lp-shot { margin: 0; border: 1px solid var(--sk-line); border-radius: var(--sk-radius-lg); overflow: hidden; background: var(--sk-surface); box-shadow: var(--sk-shadow-panel); }
-.lp-shot img { display: block; width: 100%; height: auto; }
-.lp-shot figcaption { padding: 10px 14px; font-size: 13px; line-height: 1.4; color: var(--sk-text-muted); border-top: 1px solid var(--sk-line); }
+.lp-shots { margin: 8px 0 48px; display: grid; gap: 16px; align-items: stretch; }
+.lp-shot { margin: 0; border: 1px solid var(--sk-line); border-radius: var(--sk-radius-lg); overflow: hidden; background: var(--sk-surface); box-shadow: var(--sk-shadow-panel); display: flex; flex-direction: column; }
+/* Equal heights in the row (REVIEW-LAUNCH-2853 S1): the image box takes the spare height, nothing is cropped, the caption sits on the bottom. */
+.lp-shot img { display: block; width: 100%; height: auto; flex: 1 1 auto; min-height: 0; object-fit: contain; object-position: center top; }
+.lp-shot figcaption { margin-top: auto; padding: 10px 14px; font-size: 13px; line-height: 1.4; color: var(--sk-text-muted); border-top: 1px solid var(--sk-line); }
 @media (min-width: 721px) {
   .lp-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .lp-shot:first-child { grid-column: 1 / -1; }

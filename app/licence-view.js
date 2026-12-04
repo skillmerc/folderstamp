@@ -1,5 +1,5 @@
 // The "Pro and license" screen, lifted from Rowrecipe (src/licence-view.js, task 1223): the plan, what Free and Pro
-// do, Get Pro (a link to the landing page: no price in the app), the key box and Activate, the status, "Free this
+// do, Get Pro (a link to the landing page, the Pro price from app.config.js beside it), the key box and Activate, the status, "Free this
 // browser", what is sent and to whom, the version. Kit components only. Words: strings.js (licView.*, lic.*).
 import { t } from "./strings.js";
 import APP from "./config.js";
@@ -44,7 +44,7 @@ export function renderLicence(box, licence, { onChange, onBack, message = null }
     });
     card.append(el("div", "as-row", [free, check]), el("p", "sk-muted", t("licView.freeHint")));
   } else {
-    card.append(el("div", "as-row", [getProLink()]));
+    card.append(el("div", "as-row", [getProLink(), el("span", "sk-muted as-price", t("licView.price"))])); // Free only: Pro buyers and store frames never see it
     const input = el("input", "sk-input"); input.id = "licence-key"; input.type = "text"; input.autocomplete = "off"; input.spellcheck = false;
     input.placeholder = t("licView.keyPlaceholder");
     const label = el("label", "sk-label", t("licView.keyLabel")); label.htmlFor = input.id;
