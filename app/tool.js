@@ -107,7 +107,7 @@ async function filesFromDrop(dt) {
 export function gateTitle(feature) {
   return feature && `gate.pro.${feature}` in STRINGS ? t(`gate.pro.${feature}`, { max: FREE_LIMIT }) : t("gate.title");
 }
-export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
+export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = () => {} }) {
   box.textContent = "";
   const state = { photos: [], selected: null, mark: { ...DEFAULT_MARK, text: "" }, longEdge: 2048, preset: "", fit: "crop", padColor: "#ffffff", format: "jpg", quality: 85, rename: "", logoUrl: null, busy: false, cancel: false };
   const nudges = makeNudges(), templates = makeTemplates(globalThis.localStorage);
@@ -131,13 +131,14 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   const folderInput = el("input", "sk-sr", [], { type: "file", multiple: "", webkitdirectory: "", "aria-hidden": "true", tabindex: "-1" });
   const pickBtn = el("button", "sk-btn sk-btn--primary", t("tool.drop.pick"), { type: "button" });
   const folderBtn = el("button", "sk-btn", t("tool.drop.folder"), { type: "button" });
-  const shopBtn = el("button", "mw-link mw-drop__try", t("tool.drop.try", { n: SHOP_PHOTOS.length }), { type: "button" });
+  // The sample path is a real button (task 2958), not a small link: for a visitor with no photos to hand it is the first win.
+  const shopBtn = el("button", "sk-btn mw-drop__try", t("tool.drop.try", { n: SHOP_PHOTOS.length }), { type: "button" });
   const drop = el("div", "mw-drop", [
     el("div", "mw-drop__mark", [], { "aria-hidden": "true" }),
     el("h2", "mw-drop__title", t("tool.drop.title")),
     el("p", "mw-drop__body", t("tool.drop.body")),
     el("div", "mw-drop__btns", [pickBtn, folderBtn]),
-    el("p", "mw-drop__alt sk-muted", [t("tool.drop.tryLead"), " ", shopBtn]),
+    el("div", "mw-drop__alt", [el("span", "sk-muted", t("tool.drop.tryLead")), shopBtn]),
   ]);
 
   // ---- stage: large preview + grid ----
@@ -147,13 +148,21 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   const countLine = el("span", "mw-count");
   const moreBtn = el("button", "sk-btn sk-btn--sm", t("tool.drop.more"), { type: "button" });
   const clearBtn = el("button", "sk-btn sk-btn--sm sk-btn--quiet", t("tool.drop.clear"), { type: "button" });
+  // Download right under the preview (task 2958): the export panel's button sits far down the page, a phone's whole
+  // screen and more below the photos. Both buttons run the same download(); with no mark typed yet it leads to the field.
+  const barGo = el("button", "sk-btn sk-btn--sm sk-btn--primary mw-bargo", t("tool.download"), { type: "button" });
+  const barMsg = el("p", "sk-hint mw-note mw-barmsg"); barMsg.hidden = true; // a copy of the export message for a download started here
   const skipped = el("p", "mw-skipped sk-muted", [], { role: "status" }); skipped.hidden = true;
   const grid = el("ul", "mw-grid", [], { "aria-label": "Photos" });
-  const stage = el("div", "mw-stage", [preview, el("div", "mw-gridbar", [countLine, el("span", "mw-gridbar__end", [moreBtn, clearBtn])]), skipped, grid]);
+  const stage = el("div", "mw-stage", [preview, el("div", "mw-gridbar", [countLine, el("span", "mw-gridbar__end", [clearBtn, moreBtn, barGo])]), barMsg, skipped, grid]);
   stage.hidden = true;
 
   // ---- watermark panel ----
   const textIn = el("input", "sk-input mw-text", [], { type: "text", id: nid("mw-text"), placeholder: t("tool.mark.placeholder"), maxlength: "120", autocomplete: "off", spellcheck: "false" });
+  // Download with no mark typed yet (task 2958): the field takes focus and this line under it says what to do; once
+  // something is typed it turns into a Download button right there, so the first export never strands anyone.
+  const markHint = el("p", "sk-hint mw-note mw-markhint", [], { id: nid("mw-markhint") }); markHint.hidden = true;
+  const hintGo = el("button", "sk-btn sk-btn--sm sk-btn--primary mw-hintgo", t("tool.download"), { type: "button" });
   const sizeIn = el("input", "mw-range", [], { type: "range", min: "1", max: "20", step: "0.5", value: String(state.mark.size), id: nid("mw-size") });
   const colourIn = el("input", "mw-colour", [], { type: "color", value: state.mark.color, id: nid("mw-colour") });
   const opacityIn = el("input", "mw-range", [], { type: "range", min: "5", max: "100", step: "5", value: String(state.mark.opacity * 100), id: nid("mw-opacity") });
@@ -190,7 +199,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   const sizeOut = el("output", "mw-out"), opOut = el("output", "mw-out");
   const markPanel = el("section", "sk-card mw-panel", [
     el("div", "mw-panel__head", [el("h2", "mw-panel__title", t("tool.mark.title")), kindGroup]),
-    el("div", "mw-kind-text", [field(t("tool.mark.text"), textIn), field(t("tool.mark.size"), sizeIn, sizeOut)]),
+    el("div", "mw-kind-text", [field(t("tool.mark.text"), textIn), markHint, field(t("tool.mark.size"), sizeIn, sizeOut)]),
     el("div", "mw-kind-logo", [
       el("div", "mw-field", [el("span", "sk-label", t("tool.mark.logo")), el("div", "mw-logo", [logoThumb, logoBtn])]), logoNote,
       field(t("tool.mark.logoSize"), logoSizeIn, logoSizeOut)]),
@@ -213,7 +222,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   for (const p of SIZE_PRESETS) shopGroup.append(el("option", "", p.label, { value: "preset:" + p.id, "data-label": p.label }));
   const longGroup = el("optgroup", "", [], { label: t("tool.export.groupLong") });
   for (const n of LONG_EDGES) longGroup.append(el("option", "", n ? t("tool.export.px", { n }) : t("tool.export.original"), { value: "long:" + n }));
-  sizeSel.append(shopGroup, longGroup);
+  sizeSel.append(longGroup, shopGroup); // the free long-edge sizes first, the Pro shop sizes after (task 2958)
   sizeSel.value = "long:" + state.longEdge;
   const fitGroup = el("div", "mw-seg mw-seg--2", [], { role: "radiogroup", "aria-label": t("tool.export.fit") });
   for (const [k, label] of [["crop", t("tool.export.crop")], ["pad", t("tool.export.pad")]]) fitGroup.append(el("button", "mw-seg__btn", label, { type: "button", role: "radio", "aria-checked": String(k === state.fit), "data-fit": k }));
@@ -257,7 +266,27 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   box.append(root, pickInput, folderInput, logoInput);
 
   // ---- painting ----
-  const say = (text, kind = "") => { msg.textContent = text; msg.dataset.kind = kind; msg.classList.remove("as-land"); void msg.offsetWidth; if (kind === "done") msg.classList.add("as-land"); };
+  // A download started from the bar or from the line under the mark field shows its messages there too, where the
+  // eye already is; the export panel's message line (the live region) always has them.
+  let echoTo = null;
+  const say = (text, kind = "") => {
+    msg.textContent = text; msg.dataset.kind = kind; msg.classList.remove("as-land"); void msg.offsetWidth; if (kind === "done") msg.classList.add("as-land");
+    if (echoTo) { echoTo.textContent = text; echoTo.dataset.kind = kind; echoTo.hidden = !text; }
+    else if (!text) barMsg.hidden = true;
+  };
+  // The line under the mark field: "type here" while it is empty, a Download button once there is a mark.
+  function paintMarkHint() {
+    if (markHint.hidden) return;
+    markHint.textContent = ""; markHint.dataset.kind = "";
+    if (textIn.value.trim()) markHint.append(t("tool.mark.ready"), " ", hintGo);
+    else markHint.append(t("tool.mark.needText"));
+    textIn.setAttribute("aria-invalid", String(!textIn.value.trim()));
+  }
+  function askForMark() {
+    markHint.hidden = false; textIn.setAttribute("aria-describedby", markHint.id); paintMarkHint();
+    textIn.scrollIntoView?.({ block: "center" }); textIn.focus({ preventScroll: true });
+  }
+  function dropMarkHint() { markHint.hidden = true; textIn.removeAttribute("aria-describedby"); textIn.removeAttribute("aria-invalid"); }
   function readMark() {
     return normaliseMark({ text: textIn.value, size: Number(sizeIn.value), color: colourIn.value, opacity: Number(opacityIn.value) / 100,
       position: state.mark.position, margin: DEFAULT_MARK.margin, tile: tileIn.checked, kind: state.mark.kind,
@@ -320,7 +349,8 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
     const over = !isPro() && n > FREE_LIMIT;
     freeNote.hidden = !over; freeMore.textContent = t("tool.freeMore", { n });
     const runs = over ? FREE_LIMIT : n;
-    go.textContent = n > 1 ? t("tool.downloadN", { n: runs }) : t("tool.download");
+    // All three Download buttons say how many photos go in the ZIP (on Free with more than 10: the first 10), REVIEW-2958.
+    go.textContent = barGo.textContent = hintGo.textContent = n > 1 ? t("tool.downloadN", { n: runs }) : t("tool.download");
     drop.hidden = n > 0; stage.hidden = n === 0;
   }
   // The signature moment: every overlay in the grid redraws on each keystroke, fading in over 200 ms the first time.
@@ -418,6 +448,9 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
     paintCount(); paintNames();
     if (!state.selected) select(fresh[0]);
     say("");
+    // Count that photos were added (src/app/count.js), once per page load, own photos or the sample ones alike.
+    // Nothing about them is passed: no file name, size, photo, count or setting.
+    onAdd();
   }
   async function thumb(p) {
     try {
@@ -456,25 +489,30 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
     if (state.busy) return;
     for (const p of state.photos) if (p.url) URL.revokeObjectURL(p.url);
     state.photos = []; state.selected = null; grid.textContent = ""; previewBmp?.close(); previewBmp = null; nudges.clear(); paintNudge();
-    skipped.hidden = true; say(""); paintCount();
+    skipped.hidden = true; say(""); dropMarkHint(); paintCount();
   }
 
   // ---- export ----
-  async function download() {
+  async function download(e) {
     if (state.busy) return;
+    const from = e?.currentTarget;
+    echoTo = from === barGo ? barMsg : from === hintGo ? markHint : null;
+    if (echoTo !== barMsg) barMsg.hidden = true;
     let finished = false; // set once the ZIP is saved; the counter hears about it only after the batch has ended
     state.mark = readMark();
-    if (!state.photos.length) { say(t("tool.empty"), "error"); return; }
-    if (state.mark.kind === "text" && !state.mark.text) { say(t("tool.noText"), "error"); textIn.focus(); return; }
-    if (state.mark.kind === "logo" && !logoImg) { say(t("tool.noLogo"), "error"); logoBtn.focus(); return; }
+    if (!state.photos.length) { say(t("tool.empty"), "error"); echoTo = null; return; }
+    // No mark yet: not a dead end. The field takes focus with the line under it, which becomes a Download button once typed.
+    if (state.mark.kind === "text" && !state.mark.text) { echoTo = null; barMsg.hidden = true; say(t("tool.noText"), "error"); askForMark(); return; }
+    if (echoTo !== markHint) dropMarkHint(); else textIn.removeAttribute("aria-invalid");
+    if (state.mark.kind === "logo" && !logoImg) { say(t("tool.noLogo"), "error"); echoTo = null; logoBtn.focus(); return; }
     const pro = isPro();
     state.rename = renameIn.value.trim();
     const blocked = [[state.mark.tile, "tile"], [state.mark.exact, "placement"], [nudges.size, "nudge"], [state.preset, "presets"], [state.rename, "rename"]]
       .find(([on, f]) => on && !allowed(pro, f));
-    if (blocked) { needPro(blocked[1]); return; }
+    if (blocked) { echoTo = null; needPro(blocked[1]); return; }
     const { run } = planBatch(state.photos.filter((p) => !p.li?.classList.contains("is-bad")), allowed(isPro(), "unlimited"), FREE_LIMIT);
     state.busy = true; state.cancel = false; root.classList.add("is-busy");
-    go.hidden = true; stop.hidden = false; bar.hidden = false; setBar(0, run.length);
+    go.hidden = true; stop.hidden = false; bar.hidden = false; barGo.disabled = true; barGo.setAttribute("aria-busy", "true"); setBar(0, run.length);
     try {
       const r = await runBatch(run, { longEdge: state.longEdge, preset: state.preset, fit: state.fit, padColor: state.padColor, format: state.format, quality: state.quality, mark: state.mark, logo: logoDims() },
         steps,
@@ -491,7 +529,8 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
     } catch (e) {
       say(t("tool.failed", { reason: String(e?.message || "").includes("WEBP") ? t("tool.webpUnsupported") : "the browser stopped it. Try fewer photos at a time." }), "error");
     } finally {
-      state.busy = false; root.classList.remove("is-busy"); go.hidden = false; stop.hidden = true; bar.hidden = true;
+      state.busy = false; root.classList.remove("is-busy"); go.hidden = false; stop.hidden = true; bar.hidden = true; barGo.disabled = false; barGo.removeAttribute("aria-busy");
+      echoTo = null;
     }
     // Count one finished export (src/app/count.js), after the work is done and the ZIP saved, never while it runs.
     // Nothing about it is passed: no file name, size, photo, count or setting.
@@ -500,7 +539,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   function setBar(done, total) {
     const pct = total ? Math.round((done / total) * 100) : 0;
     bar.setAttribute("aria-valuenow", String(pct)); bar.firstChild.style.width = `${pct}%`;
-    msg.dataset.kind = ""; msg.textContent = t("tool.working", { done, total });
+    say(t("tool.working", { done, total }));
   }
 
   // ---- wiring ----
@@ -517,6 +556,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
     zone.addEventListener("drop", async (e) => { e.preventDefault(); root.classList.remove("is-over"); addFiles(await filesFromDrop(e.dataTransfer)); });
   }
   for (const i of [textIn, sizeIn, colourIn, opacityIn]) i.addEventListener("input", () => { paintOutputs(); paintMarks(); });
+  textIn.addEventListener("input", paintMarkHint);
   tileIn.addEventListener("change", () => {
     if (tileIn.checked && !allowed(isPro(), "tile")) { tileIn.checked = false; needPro("tile", tileRow); return; }
     paintMarks();
@@ -625,6 +665,8 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   });
   qualIn.addEventListener("input", () => { state.quality = Number(qualIn.value); paintOutputs(); });
   go.addEventListener("click", download);
+  barGo.addEventListener("click", download);
+  hintGo.addEventListener("click", download);
   stop.addEventListener("click", () => { state.cancel = true; });
   freeMore.addEventListener("click", () => onNeedPro({ title: gateTitle("unlimited"), body: t("gate.limit", { max: FREE_LIMIT }) }));
   document.fonts?.load?.(FONT(32)).then(paintMarks, () => {});

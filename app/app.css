@@ -108,8 +108,7 @@ body { margin: 0; }
 .mw-drop__mark::after { content: ""; position: absolute; right: 7px; bottom: 7px; width: 18px; height: 4px; border-radius: var(--sk-radius-pill); background: var(--sk-accent); }
 .mw-drop__title { margin: 0; font-size: 20px; letter-spacing: -0.015em; }
 .mw-drop__body { margin: 0; max-width: 34ch; color: var(--sk-text-muted); line-height: 1.45; }
-.mw-drop__alt { margin: 6px 0 0; font-size: 14px; }
-.mw-drop__try { font-size: 14px; }
+.mw-drop__alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: 10px 0 0; font-size: 14px; }
 .mw-drop__btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
 
 .mw-stage { display: flex; flex-direction: column; gap: 12px; border: 1px solid transparent; border-radius: var(--sk-radius-lg); transition: border-color 200ms var(--sk-ease); }
@@ -117,8 +116,12 @@ body { margin: 0; }
 .mw-preview__canvas { display: block; max-width: 100%; max-height: 56vh; height: auto; border-radius: 6px; box-shadow: var(--sk-shadow-2); }
 .mw-preview__msg { margin: 0; font-size: 13px; }
 .mw-preview.is-bad .mw-preview__msg { color: var(--sk-danger); }
-.mw-gridbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.mw-gridbar__end { display: flex; gap: 8px; }
+.mw-gridbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
+.mw-gridbar__end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.mw-barmsg { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.mw-barmsg[data-kind="error"], .mw-markhint[data-kind="error"] { color: var(--sk-danger); }
+.mw-barmsg[data-kind="done"], .mw-markhint[data-kind="done"] { color: var(--sk-text); }
+.mw-markhint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: -4px 0 0; color: var(--sk-text); overflow-wrap: anywhere; }
 .mw-count { font-size: 14px; color: var(--sk-text-muted); font-variant-numeric: tabular-nums; }
 .mw-skipped { margin: 0; font-size: 13px; }
 .mw-grid { list-style: none; margin: 0; padding: 3px; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; max-height: min(60vh, 560px); overflow-y: auto; overscroll-behavior: contain; }

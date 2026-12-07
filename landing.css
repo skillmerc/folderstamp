@@ -76,6 +76,8 @@
 .lp-pro-run { white-space: nowrap; }
 .lp-plan .lp-plan__tax { margin: 4px 0 0; font-size: 13px; color: var(--sk-text-muted); }
 .lp-fine { margin: 16px 0 0; font-size: 14px; color: var(--sk-text-muted); }
+.lp-guide { margin: 16px 0 0; font-size: 15px; line-height: 1.45; color: var(--sk-text-muted); }
+.lp-guide a { text-underline-offset: 2px; } /* colour: the page's plain link (.lp a:not(.sk-btn) inherits), like "Redeem it here" */
 .lp-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; width: calc(100% - 48px); max-width: 992px; margin: 0 auto; padding: 24px 0; border-top: 1px solid var(--sk-line); font-size: 13px; color: var(--sk-text-muted); }
 .lp-foot a { color: var(--sk-text-muted); }
 .lp-foot a:hover { color: var(--sk-text); }

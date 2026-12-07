@@ -1,8 +1,11 @@
-// Counting for a SKILLMERC paid web app (plans/factory/folderstamp-first-users.md "HQ rulings" 1). Three events go to the
+// Counting for a SKILLMERC paid web app (plans/factory/folderstamp-first-users.md "HQ rulings" 1). Four events go to the
 // HQ tracker, in the payload the site and the share-tool shell already send (ventures/web-tools/_shell/src/count.js,
 // playbooks/site-analytics.md "What is recorded"):
 //   landing view      e "view"    p "/<product host>/"       once when the product page loads (src/landing/visit.js)
 //   app opened        e "view"    p "/<product host>/app/"   once when the app loads (src/app/app.js)
+//   photos added      e "pick"    p "/<product host>/app/"   once per app load, the first time photos are added (own or
+//                                                               the sample shop photos; task 2958), so the first-export path
+//                                                               shows where people stop: opened, added, finished
 //   export finished   e "finish"  p "/<product host>/app/"   after an export is done and saved, never while it runs
 // The product host leads the path so these rows never mix with skillmerc.com's own pages in site_events.
 // No cookies, no ids kept anywhere (a fresh random page-view id per load, like the share-tool shell), nothing about the
@@ -56,7 +59,7 @@ export function refOf(referrer, host, base = "/") {
   try { if (!referrer) return ""; const u = new URL(referrer); return u.hostname === host && u.pathname.startsWith(base) ? "" : u.hostname + u.pathname; } catch { return ""; }
 }
 
-/** One message, pure. ctx: { id, host, referrer, search, width, tz, lang, site?, base? }; place: "landing" or "app"; e: "view" or "finish".
+/** One message, pure. ctx: { id, host, referrer, search, width, tz, lang, site?, base? }; place: "landing" or "app"; e: "view", "pick" or "finish".
  *  host is the product key (p); site and base, when set, are where it is served (the referrer check). */
 export function payload(ctx, place, e) {
   const q = new URLSearchParams(ctx.search || "");
@@ -69,7 +72,7 @@ export function payload(ctx, place, e) {
 
 /**
  * The counter for one page load. place: "landing" or "app". env (all optional, for tests): { nav, win, loc, doc, storage, send, random }.
- * Returns { view(), finish(), sent, on, reason }: view once per load; finish once per finished export.
+ * Returns { view(), added(), finish(), sent, on, reason }: view and added once per load; finish once per finished export.
  */
 export function createCounter(cfg, place, env = {}) {
   const g = typeof globalThis === "object" ? globalThis : {};
@@ -93,12 +96,13 @@ export function createCounter(cfg, place, env = {}) {
     if (reason) return;
     try { const o = payload(ctx, place, e); sent.push(o); transmit(COLLECTOR, JSON.stringify(o)); } catch {}
   };
-  let viewed = false;
+  let viewed = false, picked = false;
   return {
     sent,
     get on() { return !reason; },
     get reason() { return reason; },
     view() { if (!viewed) { viewed = true; fire("view"); } },
+    added() { if (!picked) { picked = true; fire("pick"); } },
     finish() { fire("finish"); },
   };
 }
