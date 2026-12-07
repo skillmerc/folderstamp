@@ -111,7 +111,19 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   box.textContent = "";
   const state = { photos: [], selected: null, mark: { ...DEFAULT_MARK, text: "" }, longEdge: 2048, preset: "", fit: "crop", padColor: "#ffffff", format: "jpg", quality: 85, rename: "", logoUrl: null, busy: false, cancel: false };
   const nudges = makeNudges(), templates = makeTemplates(globalThis.localStorage);
-  const needPro = (feature) => onNeedPro({ title: gateTitle(feature) });
+  // A Pro control pressed on Free (task 2932): a short note with a Pro pill opens right under that control and the
+  // editor stays, photos and settings with it. "See Pro" opens the Pro screen (a #pro history entry, src/app/route.js).
+  // With no control to point at (the Download check), the Pro screen opens straight away, as before.
+  const proNote = el("p", "sk-hint mw-note mw-pronote", [], { role: "status", "aria-live": "polite" }); proNote.hidden = true;
+  const needPro = (feature, near = null) => {
+    if (!near) { onNeedPro({ title: gateTitle(feature) }); return; }
+    const see = el("button", "mw-link mw-pronote__see", t("gate.see"), { type: "button" });
+    see.addEventListener("click", () => onNeedPro({ title: gateTitle(feature) }));
+    proNote.textContent = "";
+    proNote.append(el("span", "sk-pill sk-pill--pro", t("tool.mark.tilePro"), { "aria-hidden": "true" }), " ", t("gate.inline", { what: gateTitle(feature), price: t("licView.price") }), " ", see);
+    proNote.dataset.feature = feature;
+    near.after(proNote); proNote.hidden = false;
+  };
   let previewBmp = null, thumbQueue = Promise.resolve(), paintRaf = 0;
 
   // ---- drop zone ----
@@ -293,6 +305,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
     const pro = isPro();
     for (const o of shopGroup.children) o.textContent = pro ? o.dataset.label : `${o.dataset.label} (Pro)`;
     for (const pill of root.querySelectorAll(".sk-pill--pro")) pill.style.display = pro ? "none" : "";
+    if (pro) proNote.hidden = true; // Pro just turned on: the note has nothing left to say
   }
   function paintOutputs() {
     sizeOut.textContent = `${sizeIn.value}%`; opOut.textContent = `${opacityIn.value}%`; qualOut.textContent = `${qualIn.value}`; logoSizeOut.textContent = `${logoSizeIn.value}%`;
@@ -505,7 +518,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   }
   for (const i of [textIn, sizeIn, colourIn, opacityIn]) i.addEventListener("input", () => { paintOutputs(); paintMarks(); });
   tileIn.addEventListener("change", () => {
-    if (tileIn.checked && !allowed(isPro(), "tile")) { tileIn.checked = false; needPro("tile"); return; }
+    if (tileIn.checked && !allowed(isPro(), "tile")) { tileIn.checked = false; needPro("tile", tileRow); return; }
     paintMarks();
   });
   posGrid.addEventListener("click", (e) => {
@@ -522,7 +535,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   });
   sizeSel.addEventListener("change", () => {
     const [kind, v] = sizeSel.value.split(":");
-    if (kind === "preset" && !allowed(isPro(), "presets")) { sizeSel.value = state.preset ? "preset:" + state.preset : "long:" + state.longEdge; needPro("presets"); return; }
+    if (kind === "preset" && !allowed(isPro(), "presets")) { sizeSel.value = state.preset ? "preset:" + state.preset : "long:" + state.longEdge; needPro("presets", sizeField); return; }
     if (kind === "preset") state.preset = v; else { state.preset = ""; state.longEdge = Number(v); }
     paintOutputs(); paintMarks();
   });
@@ -532,11 +545,11 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
     for (const d of fitGroup.children) d.setAttribute("aria-checked", String(d === b));
     paintOutputs(); paintMarks();
   });
-  const setPad = (v) => { if (!allowed(isPro(), "presets")) { needPro("presets"); return; } state.padColor = v; paintOutputs(); paintMarks(); };
+  const setPad = (v) => { if (!allowed(isPro(), "presets")) { needPro("presets", padField); return; } state.padColor = v; paintOutputs(); paintMarks(); };
   padGroup.addEventListener("click", (e) => { const b = e.target.closest("[data-pad]"); if (b) setPad(b.dataset.pad); });
   padIn.addEventListener("input", () => setPad(padIn.value.toLowerCase()));
   renameIn.addEventListener("input", paintNames);
-  renameIn.addEventListener("focus", () => { if (!allowed(isPro(), "rename")) { renameIn.blur(); needPro("rename"); } });
+  renameIn.addEventListener("focus", () => { if (!allowed(isPro(), "rename")) { renameIn.blur(); needPro("rename", renameIn.parentElement); } });
   kindGroup.addEventListener("click", (e) => {
     const b = e.target.closest("[data-kind]"); if (!b) return;
     state.mark.kind = b.dataset.kind; paintMarks();
@@ -561,20 +574,20 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
     paintMarks();
   });
   exactIn.addEventListener("change", () => {
-    if (exactIn.checked && !allowed(isPro(), "placement")) { exactIn.checked = false; needPro("placement"); return; }
+    if (exactIn.checked && !allowed(isPro(), "placement")) { exactIn.checked = false; needPro("placement", exactRow); return; }
     paintMarks();
   });
   for (const i of [offXIn, offYIn, logoSizeIn]) i.addEventListener("input", () => { paintOutputs(); paintMarks(); });
   for (const b of nudgeBtns) b.addEventListener("click", () => {
     if (!state.selected) return;
-    if (!allowed(isPro(), "nudge")) { needPro("nudge"); return; }
+    if (!allowed(isPro(), "nudge")) { needPro("nudge", b.closest(".mw-nudge")); return; }
     const n = nudges.get(state.selected.id) || { x: 0, y: 0 };
     nudges.set(state.selected.id, { x: n.x + Number(b.dataset.dx), y: n.y + Number(b.dataset.dy) });
     paintNudge(); paintMarks();
   });
   nudgeReset.addEventListener("click", () => { if (state.selected) { nudges.set(state.selected.id, null); paintNudge(); paintMarks(); } });
   tplSave.addEventListener("click", () => {
-    if (!allowed(isPro(), "templates")) { needPro("templates"); return; }
+    if (!allowed(isPro(), "templates")) { needPro("templates", tplSave.parentElement); return; }
     const name = tplName.value.trim();
     const ok = templates.save(name, { mark: readMark(), export: { preset: state.preset, fit: state.fit, padColor: state.padColor, longEdge: state.longEdge, format: state.format, quality: state.quality }, logo: state.logoUrl, rename: renameIn.value.trim() });
     say(ok ? t("tool.tpl.saved", { name }) : t("tool.tpl.failed"), ok ? "done" : "error");
@@ -594,7 +607,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   });
   tplSel.addEventListener("change", async () => {
     const tpl = templates.load(tplSel.value); if (!tpl) { tplCurrent = ""; paintTemplates(); return; }
-    if (!allowed(isPro(), "templates")) { tplSel.value = ""; tplRemove.disabled = true; needPro("templates"); return; }
+    if (!allowed(isPro(), "templates")) { tplSel.value = ""; tplRemove.disabled = true; needPro("templates", tplSel.parentElement); return; }
     tplCurrent = tpl.name; tplNote.textContent = ""; paintTemplates();
     const m = tpl.mark;
     textIn.value = m.text; sizeIn.value = String(m.size); colourIn.value = m.color; opacityIn.value = String(Math.round(m.opacity * 100));

@@ -45,7 +45,7 @@ export const STRINGS = {
   "licView.getPro": "Get Pro",
   "licView.getProHint": `Opens the ${N} page in a new tab. You choose the plan there.`,
   // The price beside Get Pro, from app.config.js prices (one copy of the number; REVIEW-LAUNCH-2853 S4).
-  "licView.price": APP.prices.proMonthly == null ? `${APP.prices.currency} ${APP.prices.proOnce} once` : `From ${APP.prices.currency} ${APP.prices.proMonthly} a month`,
+  "licView.price": APP.prices.proMonthly == null ? `${APP.prices.currency} ${APP.prices.proOnce} once, plus VAT where it applies` : `From ${APP.prices.currency} ${APP.prices.proMonthly} a month, plus VAT where it applies`,
   "licView.haveKey": "Already have a license key?",
   "licView.keyLabel": "License key",
   "licView.keyPlaceholder": "Paste your license key (sk_...)",
@@ -66,6 +66,9 @@ export const STRINGS = {
 
   "gate.getPro": "Get Pro",
   "gate.title": "That one is a Pro feature.",
+  // The note that opens beside a Pro control on Free (task 2932): the editor stays, the note says what and the price.
+  "gate.inline": "{what} Pro is {price}.",
+  "gate.see": "See Pro",
   // One line per Pro switch (src/app/gate.js PRO_FEATURES): the Pro screen names the feature just tried.
   "gate.pro.presets": "Shop sizes are part of Pro.",
   "gate.pro.templates": "Saved templates are part of Pro.",

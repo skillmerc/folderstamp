@@ -147,3 +147,7 @@ body { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .mw *, .mw *::before, .mw *::after { transition: none !important; animation: none !important; }
 }
+
+/* The Pro note beside a Pro control on Free (task 2932): kit hint words, the kit Pro pill, a See Pro link. */
+.mw-pronote { display: block; line-height: 1.7; }
+.mw-pronote .sk-pill { margin-right: 2px; vertical-align: 1px; }

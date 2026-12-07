@@ -72,6 +72,9 @@
 .lp-q summary:focus-visible { outline: var(--sk-focus-width) solid var(--sk-accent); outline-offset: var(--sk-focus-gap); border-radius: var(--sk-radius-sm); }
 .lp-q p { margin: 0 0 16px; color: var(--sk-text-muted); line-height: 1.5; font-size: 15px; }
 .lp-soon { font-size: 14px; color: var(--sk-text-muted); }
+.lp-pro { margin: 0 2px; vertical-align: 1px; }
+.lp-pro-run { white-space: nowrap; }
+.lp-plan .lp-plan__tax { margin: 4px 0 0; font-size: 13px; color: var(--sk-text-muted); }
 .lp-fine { margin: 16px 0 0; font-size: 14px; color: var(--sk-text-muted); }
 .lp-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; width: calc(100% - 48px); max-width: 992px; margin: 0 auto; padding: 24px 0; border-top: 1px solid var(--sk-line); font-size: 13px; color: var(--sk-text-muted); }
 .lp-foot a { color: var(--sk-text-muted); }

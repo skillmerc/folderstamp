@@ -5,19 +5,19 @@ export default {
   "version": "0.1.0",
   "searchTitle": "Folderstamp: batch watermark photos with your logo, no upload",
   "pitch": "Your logo on every photo in the folder. Your photos never leave your computer.",
-  "whoFor": "For online sellers and photographers. Watermark, resize for shop or social, and rename.",
+  "whoFor": "For online sellers and photographers. Watermark and resize free. Pro adds shop sizes and renaming.",
   "steps": [
     "Drop in your photos or a whole folder.",
     "Add your logo or text and watch it land on every photo.",
-    "Pick a size and a name pattern, then download one ZIP."
+    "Pick a size, then download one ZIP. Shop sizes and name patterns are [Pro]."
   ],
   "privacy": "Your photos never leave your device. Nothing is uploaded, and location data is removed from every photo you save.",
-  "freeIncludes": "Text and logo marks, 9-point position, resize and export, 10 photos a batch. No mark of ours.",
-  "proIncludes": "Unlimited photos, shop sizes with crop or pad, saved templates, rename patterns, exact placement and nudge.",
+  "freeIncludes": "Text and logo marks, 9-point position, resize by long edge, JPG, PNG or WebP, 10 photos a batch. No mark of ours.",
+  "proIncludes": "Unlimited photos, shop sizes (crop or pad), repeated mark, saved templates, rename patterns, exact placement, nudge.",
   "audiences": [
     {
       "who": "Etsy sellers",
-      "line": "Every photo padded to one square size, your mark on the extra shots."
+      "line": "Your mark on every shot. One square size for all of them with [Pro]."
     },
     {
       "who": "Social sellers",
@@ -25,7 +25,7 @@ export default {
     },
     {
       "who": "Shopify stores",
-      "line": "One look across the catalogue: same size, same file names, every time."
+      "line": "One mark across the catalogue. The same size and file names with [Pro]."
     },
     {
       "who": "Photographers",
