@@ -12,7 +12,10 @@
 .lp-who { margin: 16px 0 0; font-size: clamp(17px, 2.2vw, 20px); line-height: 1.45; color: var(--sk-text-muted); text-wrap: pretty; }
 .lp-price { display: inline-block; margin: 20px 0 0; padding: 6px 12px; border: 1px solid var(--sk-line); border-radius: var(--sk-radius-lg); font-size: 15px; line-height: 1.4; color: var(--sk-text); background: var(--sk-surface); }
 .lp-price strong { color: var(--sk-accent); font-weight: 650; white-space: nowrap; }
-.lp-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+.lp-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 28px 0 0; }
+/* Open the app with the Free limit right beside it (task 2960): the one step most visitors never took. */
+.lp-open { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-right: 8px; }
+.lp-free { font-size: 14px; color: var(--sk-text-muted); white-space: nowrap; }
 .lp-watch__icon { width: 14px; height: 14px; flex: none; color: var(--sk-accent); }
 /* The player: a kit modal made wide enough for the 1280 x 800 recording, the video at its own 16:10 shape. */
 .lp-player { width: min(960px, calc(100vw - 32px)); padding: var(--sk-space-4); }
@@ -86,6 +89,6 @@
   .lp-hero { padding: 28px 0 28px; }
   .lp-steps, .lp-plan-row, .lp-for-row { grid-template-columns: 1fr; }
 }
-@media (max-width: 360px) { .lp-top, .lp-main { padding-left: 16px; padding-right: 16px; } .lp-foot { width: calc(100% - 32px); } .lp-cta .sk-btn { flex: 1 1 100%; } }
+@media (max-width: 360px) { .lp-top, .lp-main { padding-left: 16px; padding-right: 16px; } .lp-foot { width: calc(100% - 32px); } .lp-cta .sk-btn { flex: 1 1 100%; } .lp-open { flex: 1 1 100%; margin-right: 0; } }
 @media (max-width: 960px) and (min-width: 721px) { .lp-for-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .lp-hero, .lp-player[open] { animation: none; } .lp-play { transition: none; } .lp-q summary::after { transition: none; } }

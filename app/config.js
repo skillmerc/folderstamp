@@ -4,6 +4,7 @@ export default {
   "name": "Folderstamp",
   "version": "0.1.0",
   "searchTitle": "Folderstamp: batch watermark photos with your logo, no upload",
+  "searchDescription": "Your logo on every photo in a folder, no upload. For online sellers and photographers. Watermark and resize free. Pro adds shop sizes and renaming.",
   "pitch": "Your logo on every photo in the folder. Your photos never leave your computer.",
   "whoFor": "For online sellers and photographers. Watermark and resize free. Pro adds shop sizes and renaming.",
   "steps": [
