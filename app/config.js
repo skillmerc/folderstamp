@@ -76,9 +76,9 @@ export default {
     },
     "redeemCheckoutUrl": "https://checkout.freemius.com/app/47414/plan/83458/licenses/5/?billing_cycle=lifetime"
   },
-  "landingUrl": "https://skillmerc.com/folderstamp/",
-  "appUrl": "https://skillmerc.com/folderstamp/app/",
-  "redeemUrl": "https://skillmerc.com/folderstamp/redeem/",
+  "landingUrl": "https://folderstamp.skillmerc.com/",
+  "appUrl": "https://folderstamp.skillmerc.com/app/",
+  "redeemUrl": "https://folderstamp.skillmerc.com/redeem/",
   "redeemProduct": "folderstamp",
   "support": "kyle+folderstamp@skillmerc.com",
   "accent": "ocean",
