@@ -9,13 +9,17 @@ import { LONG_EDGES } from "./engine/resize.js";
 import { SIZE_PRESETS, findPreset, planSize } from "./engine/sizes.js";
 import { makeNudges } from "./engine/place.js";
 import { previewNames, renamePattern, makeTemplates } from "./engine/pro.js";
-import { FORMATS, isPhoto, whyNotPhoto } from "./engine/format.js";
+import { FORMATS } from "./engine/format.js";
+import { sortFile, whyLeftOut, opensAny, leftOutLines, countParts, countWords } from "./engine/intake.js";
 import { planBatch, runBatch } from "./engine/batch.js";
-import { SHOP_PHOTOS, paintShopPhoto } from "./shop-photos.js";
+import { REAL_PHOTOS, REAL_DIR, paintShopPhoto, shopFiles } from "./shop-photos.js";
 
 const THUMB = 360; // thumbnail width in px
 const PREVIEW = 1600; // the large preview's longest side in px
-const FONT = (px) => `600 ${px}px Geist, ui-sans-serif, system-ui, sans-serif`;
+const FONT = (px) => `600 ${px}px "SK Geist", Geist, ui-sans-serif, system-ui, sans-serif`;
+// The kit's face ("SK Geist", tokens.css) is loaded before any draw or export, 2 s at most: no fallback bold.
+let fontWait = null;
+const fontReady = () => (fontWait ??= Promise.race([Promise.resolve().then(() => document.fonts.load(FONT(32))).catch(() => {}), new Promise((ok) => setTimeout(ok, 2000))]));
 
 const el = (tag, cls, kids = [], attrs = {}) => {
   const e = document.createElement(tag); if (cls) e.className = cls;
@@ -42,8 +46,10 @@ function drawMark(ctx, lay) {
   if (!lay) return;
   ctx.save();
   ctx.font = FONT(lay.fontPx); ctx.fillStyle = lay.fill; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.shadowColor = "rgba(0, 0, 0, 0.25)"; ctx.shadowBlur = Math.max(1, lay.fontPx / 12);
-  for (const it of lay.items) { ctx.save(); ctx.translate(it.x, it.y); if (lay.angle) ctx.rotate(lay.angle); ctx.fillText(lay.text, 0, 0); ctx.restore(); }
+  const each = (draw) => { for (const it of lay.items) { ctx.save(); ctx.translate(it.x, it.y); if (lay.angle) ctx.rotate(lay.angle); draw(); ctx.restore(); } };
+  // The soft edge (markEdge) is a blurred shadow of the letters, never a drawn outline: it fades out, so no ring shows.
+  ctx.shadowColor = lay.edge?.color || "rgba(0, 0, 0, 0.25)"; ctx.shadowBlur = lay.edge?.width || Math.max(1, lay.fontPx / 12);
+  each(() => ctx.fillText(lay.text, 0, 0));
   ctx.restore();
 }
 
@@ -132,7 +138,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
   const pickBtn = el("button", "sk-btn sk-btn--primary", t("tool.drop.pick"), { type: "button" });
   const folderBtn = el("button", "sk-btn", t("tool.drop.folder"), { type: "button" });
   // The sample path is a real button (task 2958), not a small link: for a visitor with no photos to hand it is the first win.
-  const shopBtn = el("button", "sk-btn mw-drop__try", t("tool.drop.try", { n: SHOP_PHOTOS.length }), { type: "button" });
+  const shopBtn = el("button", "sk-btn mw-drop__try", t("tool.drop.try", { n: REAL_PHOTOS.length }), { type: "button" });
   const drop = el("div", "mw-drop", [
     el("div", "mw-drop__mark", [], { "aria-hidden": "true" }),
     el("h2", "mw-drop__title", t("tool.drop.title")),
@@ -146,6 +152,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
   const previewMsg = el("p", "mw-preview__msg sk-muted", t("tool.preview.hint"));
   const preview = el("figure", "mw-preview", [previewCanvas, previewMsg]);
   const countLine = el("span", "mw-count");
+  const badLine = el("p", "mw-count mw-count__bad"); badLine.hidden = true; // "2 files could not be opened", under the count
   const moreBtn = el("button", "sk-btn sk-btn--sm", t("tool.drop.more"), { type: "button" });
   const clearBtn = el("button", "sk-btn sk-btn--sm sk-btn--quiet", t("tool.drop.clear"), { type: "button" });
   // Download right under the preview (task 2958): the export panel's button sits far down the page, a phone's whole
@@ -161,7 +168,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
   const nextSee = el("button", "mw-link mw-next__see", t("gate.see"), { type: "button" });
   const nextProLine = el("p", "mw-next__line", [el("span", "sk-pill sk-pill--pro", t("tool.mark.tilePro")), " ", nextPro, " ", nextSee]);
   const next = el("div", "mw-next", [el("p", "mw-next__line", [nextWhere, " ", nextAgain]), nextProLine], { role: "status", "aria-live": "polite" }); next.hidden = true;
-  const stage = el("div", "mw-stage", [preview, el("div", "mw-gridbar", [countLine, el("span", "mw-gridbar__end", [clearBtn, moreBtn, barGo])]), barMsg, skipped, grid]);
+  const stage = el("div", "mw-stage", [preview, el("div", "mw-gridbar", [countLine, el("span", "mw-gridbar__end", [clearBtn, moreBtn, barGo])]), badLine, barMsg, skipped, grid]);
   stage.hidden = true;
 
   // ---- watermark panel ----
@@ -351,14 +358,17 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
     const lossy = state.format !== "png"; qualField.hidden = !lossy; pngNote.hidden = lossy;
   }
   function paintCount() {
-    const n = state.photos.length;
-    countLine.textContent = n === 1 ? t("tool.count.one") : t("tool.count", { n });
+    // Only photos that opened count; the Free note, the Pro line and the buttons use the same number.
+    const all = state.photos.length, n = countParts(all, state.photos.filter((p) => p.bad).length).good;
+    const [words, badWords] = countWords(all, all - n, t);
+    countLine.textContent = words; countLine.hidden = !words; badLine.textContent = badWords; badLine.hidden = !badWords;
+    root.classList.toggle("mw--none", all > 0 && !n); // nothing opened: no Download
     const over = !isPro() && n > FREE_LIMIT;
     freeNote.hidden = !over; freeMore.textContent = t("tool.freeMore", { n });
     const runs = over ? FREE_LIMIT : n;
     // All three Download buttons say how many photos go in the ZIP (on Free with more than 10: the first 10), REVIEW-2958.
     go.textContent = barGo.textContent = hintGo.textContent = n > 1 ? t("tool.downloadN", { n: runs }) : t("tool.download");
-    drop.hidden = n > 0; stage.hidden = n === 0;
+    drop.hidden = all > 0; stage.hidden = all === 0;
   }
   // The signature moment: every overlay in the grid redraws on each keystroke, fading in over 200 ms the first time.
   function paintMarks() {
@@ -427,18 +437,24 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
   }
 
   // ---- adding photos ----
-  function addFiles(list) {
-    const fresh = [], left = [];
+  let heicOpens = null; // null until a HEIC file has been tried in this browser, then true or false
+  async function addFiles(list) {
+    const fresh = [], left = [], items = [];
+    await fontReady();
     for (const item of list) {
       const file = item.file || item, name = item.path || file.webkitRelativePath || file.name;
-      if (!isPhoto(file.name, file.type)) { if (!/^\./.test(file.name)) left.push(whyNotPhoto(file.name)); continue; }
-      fresh.push({ id: nid("p"), file, name: file.name, path: name });
+      items.push({ file, name, kind: sortFile(file.name, file.type) });
     }
-    if (left.length) {
-      const why = [...new Set(left)].join(" ");
-      skipped.textContent = left.length === 1 ? t("tool.skipped.one", { why }) : t("tool.skipped", { n: left.length, why });
-      skipped.hidden = false;
-    } else skipped.hidden = true;
+    // HEIC: Safari on a Mac can open it, Chrome cannot. Try first; leave them out only when that fails.
+    const heic = items.filter((i) => i.kind === "try");
+    if (heic.length && heicOpens !== true) heicOpens = await opensAny(heic.map((i) => i.file), (f) => Promise.race([createImageBitmap(f, { imageOrientation: "from-image", resizeWidth: THUMB, resizeQuality: "low" }), new Promise((_, no) => setTimeout(no, 8000))]));
+    for (const i of items) {
+      if (i.kind === "photo" || (i.kind === "try" && heicOpens)) fresh.push({ id: nid("p"), file: i.file, name: i.file.name, path: i.name });
+      else if (i.kind !== "ignore") left.push({ name: i.file.name, why: whyLeftOut(i.file.name, i.file.type) });
+    }
+    const lines = leftOutLines(left, t);
+    skipped.textContent = ""; skipped.append(...lines.map((line) => el("span", "mw-skipped__line", line)));
+    skipped.hidden = !lines.length;
     if (!fresh.length) { if (!state.photos.length) say(t("tool.empty"), "error"); return; }
     state.photos.push(...fresh);
     for (const p of fresh) {
@@ -470,27 +486,34 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
       p.li.classList.remove("is-loading");
       paintTile(p);
     } catch {
-      p.li.classList.remove("is-loading"); p.li.classList.add("is-bad");
+      p.bad = true; p.li.classList.remove("is-loading"); p.li.classList.add("is-bad");
+      paintCount(); // the count line counts only photos that opened
       p.li.querySelector(".mw-tile__btn").append(el("span", "mw-tile__bad", t("tool.thumbFail")));
     }
   }
-  // "Try it on our shop photos": eight handmade-shop photos painted in the page (./shop-photos.js), then a mark that
-  // lands on them at once, so the first win needs nothing from the visitor. Their own text, if typed, is kept.
+  // "Try it on 8 shop photos": real photos (./shop-photos/), loaded only now; painted ones offline. Typed text is kept.
+  const shopFile = async (canvas, name) => new File([await blobOf(canvas, "image/jpeg", 0.9)], name, { type: "image/jpeg", lastModified: Date.now() });
+  async function realShopPhoto(spec) {
+    const img = new Image(); img.decoding = "async";
+    img.src = new URL(REAL_DIR + spec.file, import.meta.url).href;
+    await Promise.race([img.decode(), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 12000))]); // rejects when the file cannot be had
+    const c = makeCanvas(img.naturalWidth, img.naturalHeight); c.getContext("2d").drawImage(img, 0, 0);
+    return shopFile(c, spec.file);
+  }
+  function drawnShopPhoto(spec, i) {
+    const c = makeCanvas(spec.tall ? 1200 : 1600, spec.tall ? 1600 : 1200);
+    paintShopPhoto(c.getContext("2d"), c.width, c.height, spec, i + 1);
+    return shopFile(c, spec.file);
+  }
   async function loadShopPhotos() {
     if (state.busy || shopBtn.disabled) return;
     shopBtn.disabled = true; shopBtn.textContent = t("tool.drop.tryBusy");
     try {
-      const files = [];
-      for (let i = 0; i < SHOP_PHOTOS.length; i++) {
-        const spec = SHOP_PHOTOS[i], c = makeCanvas(spec.tall ? 1200 : 1600, spec.tall ? 1600 : 1200);
-        paintShopPhoto(c.getContext("2d"), c.width, c.height, spec, i + 1);
-        const blob = await blobOf(c, "image/jpeg", 0.88);
-        files.push(new File([blob], spec.file, { type: "image/jpeg", lastModified: Date.now() }));
-      }
+      const { files } = await shopFiles(realShopPhoto, drawnShopPhoto);
       if (!textIn.value.trim() && state.mark.kind === "text") textIn.value = t("tool.drop.tryMark");
-      addFiles(files); paintOutputs(); paintMarks();
+      await addFiles(files); paintOutputs(); paintMarks();
     } catch { say(t("tool.drop.tryFail"), "error"); }
-    finally { shopBtn.disabled = false; shopBtn.textContent = t("tool.drop.try", { n: SHOP_PHOTOS.length }); }
+    finally { shopBtn.disabled = false; shopBtn.textContent = t("tool.drop.try", { n: REAL_PHOTOS.length }); }
   }
   /** The block under the Done line: n photos went in the ZIP, left stayed out (Free with more than 10). */
   function showNext(after, n, left) {
@@ -529,10 +552,11 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
     const blocked = [[state.mark.tile, "tile"], [state.mark.exact, "placement"], [nudges.size, "nudge"], [state.preset, "presets"], [state.rename, "rename"]]
       .find(([on, f]) => on && !allowed(pro, f));
     if (blocked) { echoTo = null; needPro(blocked[1]); return; }
-    const good = state.photos.filter((p) => !p.li?.classList.contains("is-bad")), { run } = planBatch(good, allowed(isPro(), "unlimited"), FREE_LIMIT);
+    const good = state.photos.filter((p) => !p.bad), { run } = planBatch(good, allowed(isPro(), "unlimited"), FREE_LIMIT);
     state.busy = true; state.cancel = false; root.classList.add("is-busy");
     go.hidden = true; stop.hidden = false; bar.hidden = false; barGo.disabled = true; barGo.setAttribute("aria-busy", "true"); setBar(0, run.length);
     try {
+      await fontReady();
       const r = await runBatch(run, { longEdge: state.longEdge, preset: state.preset, fit: state.fit, padColor: state.padColor, format: state.format, quality: state.quality, mark: state.mark, logo: logoDims() },
         steps,
         { onProgress: ({ done, total }) => setBar(done, total), isCancelled: () => state.cancel, rename: renamePattern(state.rename), nudgeOf: (p) => nudges.get(p.id) });
@@ -689,7 +713,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
   hintGo.addEventListener("click", download);
   stop.addEventListener("click", () => { state.cancel = true; });
   freeMore.addEventListener("click", () => onNeedPro({ title: gateTitle("unlimited"), body: t("gate.limit", { max: FREE_LIMIT }) }));
-  document.fonts?.load?.(FONT(32)).then(paintMarks, () => {});
+  fontReady().then(paintMarks);
   paintOutputs(); paintCount(); paintKind(); paintNudge(); paintNames(); paintTemplates(); paintProTags();
   return { paintProTags, paintCount };
 }

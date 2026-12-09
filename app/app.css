@@ -135,6 +135,10 @@ body { margin: 0; }
 .mw-markhint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: -4px 0 0; color: var(--sk-text); overflow-wrap: anywhere; }
 .mw-count { font-size: 14px; color: var(--sk-text-muted); font-variant-numeric: tabular-nums; }
 .mw-skipped { margin: 0; font-size: 13px; }
+.mw-skipped__line { display: block; overflow-wrap: anywhere; }
+.mw-skipped__line + .mw-skipped__line { margin-top: 4px; }
+.mw-count__bad { margin: 0; }
+.mw--none .mw-bargo, .mw--none .mw-go, .mw--none .mw-hintgo { display: none; }
 .mw-grid { list-style: none; margin: 0; padding: 3px; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; max-height: min(60vh, 560px); overflow-y: auto; overscroll-behavior: contain; }
 .mw-tile__btn { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 1px solid var(--sk-line); border-radius: 8px; overflow: hidden; background: var(--sk-surface); cursor: pointer; transition: border-color 150ms var(--sk-ease), transform 150ms var(--sk-ease); }
 .mw-tile__btn:hover { border-color: var(--sk-line-strong); }

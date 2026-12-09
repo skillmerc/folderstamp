@@ -48,6 +48,21 @@ export function rgba(hex, opacity) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${Math.round(opacity * 1000) / 1000})`;
 }
 
+/**
+ * The soft edge under a text mark, so one mark reads on light and dark photos alike (task 3011): a blurred shadow of
+ * the letters (no outline is drawn), dark for a light mark and light for a dark one, at three quarters of the mark's
+ * opacity, blurred by an eighth of the text size. A white mark on a dark photo looks as before.
+ * { color: the shadow colour, alpha: its real strength (opacity x share), width: the blur in px }.
+ */
+export const EDGE_SHARE = 3 / 4, EDGE_WIDTH = 1 / 8;
+export function markEdge(fontPx, color = DEFAULT_MARK.color, opacity = DEFAULT_MARK.opacity) {
+  const n = parseInt(String(color).slice(1), 16) || 0;
+  const light = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) >= 128;
+  const alpha = Math.round(opacity * EDGE_SHARE * 1000) / 1000;
+  const edge = rgba(light ? "#000000" : "#ffffff", EDGE_SHARE); // black under a light mark, white under a dark one (the canvas scales a shadow by the text's opacity)
+  return { color: edge, alpha, width: Math.max(1, Math.round(fontPx * EDGE_WIDTH * 10) / 10) };
+}
+
 /** Most copies a repeated mark may draw on one photo; past this the grid spreads out so a tiny mark on a huge photo stays fast. */
 export const MAX_TILES = 1500;
 
@@ -86,7 +101,7 @@ export const roughMeasure = (text, fontPx) => text.length * fontPx * 0.56;
 
 /**
  * Where to draw the mark on a width x height image.
- * Returns { text, fontPx, fill, angle, textW, items: [{ x, y }] } with x, y the centre of each copy, or null when there is no text.
+ * Returns { text, fontPx, fill, edge, angle, textW, items: [{ x, y }] } with x, y the centre of each copy, or null when there is no text.
  * measure(text, fontPx) gives the text width in pixels (the screen passes the canvas's measureText).
  */
 export function layoutMark(width, height, mark, measure = roughMeasure, nudge = null) {
@@ -101,10 +116,10 @@ export function layoutMark(width, height, mark, measure = roughMeasure, nudge = 
   if (m.tile) {
     // Steps are in the slanted frame: textW + 3 font sizes along the text, 4 font sizes between rows (text is ~1.2 tall).
     const items = tileGrid(width, height, textW + fontPx * 3, fontPx * 4);
-    return { text: m.text, fontPx, fill, angle: TILE_ANGLE, textW, items };
+    return { text: m.text, fontPx, fill, edge: markEdge(fontPx, m.color, m.opacity), angle: TILE_ANGLE, textW, items };
   }
   const at = placeBox(width, height, textW, fontPx, m, nudge);
-  return { text: m.text, fontPx, fill, angle: 0, textW, items: [at] };
+  return { text: m.text, fontPx, fill, edge: markEdge(fontPx, m.color, m.opacity), angle: 0, textW, items: [at] };
 }
 
 /**

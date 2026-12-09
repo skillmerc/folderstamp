@@ -1,7 +1,31 @@
-// Eight handmade-shop product photos, painted on a canvas in the page: nothing is downloaded and nothing is uploaded.
-// They let a first-time visitor see a mark land on a real-looking batch in one click (REVIEW-2700 MUST 7). Mixed
-// portrait and landscape on purpose, so crop, pad and the 9-point grid all show. Each photo is drawn from a fixed seed,
-// so the set looks the same on every visit and in every CI screenshot.
+// The photos behind "Try it on 8 shop photos": a mark lands on a real batch in one click (REVIEW-2700 MUST 7).
+// Portrait and landscape mixed, so crop, pad and the 9-point grid all show.
+// REAL_PHOTOS: eight real photos (task 3011) in ./shop-photos/, CC0 (CREDITS.md there), loaded on the button press
+// as images from the app's own address. SHOP_PHOTOS: the fallback painted in the page when those cannot be loaded.
+
+export const REAL_DIR = "shop-photos/";
+// Order: what the grid shows left to right. tall = portrait. Sizes: 1200 px on the long edge.
+export const REAL_PHOTOS = Object.freeze([
+  { file: "striped-mug.jpg", tall: false },
+  { file: "pink-flowers-vase.jpg", tall: true },
+  { file: "handmade-soap.jpg", tall: false },
+  { file: "leather-bag.jpg", tall: false },
+  { file: "terrarium.jpg", tall: false },
+  { file: "honey-jar.jpg", tall: true },
+  { file: "leather-notebook.jpg", tall: false },
+  { file: "potted-succulents.jpg", tall: false },
+]);
+
+/** The button's files: the real photos when all load, the painted ones when any fails. Returns { files, real }. */
+export async function shopFiles(loadReal, paintDrawn) {
+  try {
+    const files = await Promise.all(REAL_PHOTOS.map((spec) => loadReal(spec)));
+    if (files.length && files.every(Boolean)) return { files, real: true };
+  } catch { /* offline or blocked: paint them instead */ }
+  const files = [];
+  for (let i = 0; i < SHOP_PHOTOS.length; i++) files.push(await paintDrawn(SHOP_PHOTOS[i], i));
+  return { files, real: false };
+}
 
 /** A small seeded random number source (mulberry32). */
 function seeded(seed) {
