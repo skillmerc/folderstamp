@@ -10,7 +10,7 @@ import { SIZE_PRESETS, findPreset, planSize } from "./engine/sizes.js";
 import { makeNudges } from "./engine/place.js";
 import { previewNames, renamePattern, makeTemplates } from "./engine/pro.js";
 import { FORMATS } from "./engine/format.js";
-import { sortFile, whyLeftOut, opensAny, leftOutLines, countParts, countWords } from "./engine/intake.js";
+import { sortFile, whyLeftOut, opensAny, firstThatOpens, leftOutLines, countParts, countWords } from "./engine/intake.js";
 import { planBatch, runBatch } from "./engine/batch.js";
 import { REAL_PHOTOS, REAL_DIR, paintShopPhoto, shopFiles } from "./shop-photos.js";
 
@@ -421,19 +421,26 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
     ctx.drawImage(previewBmp, d.sx, d.sy, d.sw, d.sh, d.dx * k, d.dy * k, d.dw * k, d.dh * k);
     drawOverlay(ctx, w, h, state.selected ? nudges.get(state.selected.id) : null);
   }
-  async function select(p) {
+  async function select(p, ready) {
     state.selected = p;
     for (const li of grid.children) li.classList.toggle("is-on", li.dataset.id === p.id);
     paintNudge();
     previewCanvas.setAttribute("aria-label", t("tool.preview.label", { name: p.name }));
     try {
-      const bmp = await createImageBitmap(p.file, { imageOrientation: "from-image" });
+      const bmp = ready || await createImageBitmap(p.file, { imageOrientation: "from-image" });
       if (state.selected !== p) { bmp.close(); return; }
       previewBmp?.close(); previewBmp = bmp; previewMsg.textContent = t("tool.preview.hint"); preview.classList.remove("is-bad");
       paintPreview();
     } catch {
       previewMsg.textContent = t("tool.preview.fail"); preview.classList.add("is-bad");
     }
+  }
+
+  async function selectFirst(list) { // preview on the first photo that opens (3015)
+    const pick = state.selected = list[0];
+    const hit = await firstThatOpens(list, (p) => createImageBitmap(p.file, { imageOrientation: "from-image" }));
+    if (state.selected !== pick) return hit?.out.close();
+    select(hit ? hit.item : pick, hit?.out);
   }
 
   // ---- adding photos ----
@@ -469,7 +476,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
       thumbQueue = thumbQueue.then(() => thumb(p)); // one at a time
     }
     paintCount(); paintNames();
-    if (!state.selected) select(fresh[0]);
+    if (!state.selected || preview.classList.contains("is-bad")) selectFirst(fresh); // a new batch moves the preview off a photo that could not be opened
     say("");
     // Count that photos were added (src/app/count.js), once per page load, own photos or the sample ones alike.
     // Nothing about them is passed: no file name, size, photo, count or setting.

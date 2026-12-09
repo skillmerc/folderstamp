@@ -29,6 +29,14 @@ export async function opensAny(files, open, tries = 3) {
   return false;
 }
 
+/** First item that opens, in order: { item, out } or null. */
+export async function firstThatOpens(items, open) {
+  for (const item of Array.from(items ?? [])) {
+    try { return { item, out: await open(item) }; } catch { /* broken: try the next one */ }
+  }
+  return null;
+}
+
 const short = (n) => (n.length > 40 ? n.slice(0, 37) + "..." : n);
 /** "a.pdf and b.tiff", "a.pdf, b.tiff, c.txt and 2 more": the first 3 names, then a count. */
 export function nameList(names, t, show = 3) {
