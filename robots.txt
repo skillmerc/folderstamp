@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://folderstamp.skillmerc.com/sitemap.xml
