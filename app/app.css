@@ -17,6 +17,8 @@ body { margin: 0; }
 .as-price { margin-right: auto; font-size: 14px; font-variant-numeric: tabular-nums; } /* sits right beside Get Pro */
 .as-row--fill .sk-input { flex: 1 1 200px; min-width: 0; }
 .as-check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sk-text-muted); }
+.as-review { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 12px 0 0; font-size: 14px; color: var(--sk-text-muted); }
+.as-review__text { flex: 1 1 220px; min-width: 0; }
 .as-msg { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--sk-text-muted); }
 .as-msg[data-kind="done"] { color: var(--sk-success); font-weight: 600; }
 .as-msg[data-kind="error"] { color: var(--sk-danger); }
@@ -119,6 +121,15 @@ body { margin: 0; }
 .mw-gridbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
 .mw-gridbar__end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
 .mw-barmsg { margin: 0; text-align: right; overflow-wrap: anywhere; }
+/* The next step after Done (task 3007): where the ZIP is, another batch, and on Free one line on Pro. */
+.mw-next { display: grid; gap: 8px; margin: 10px 0 0; padding: 12px 14px; border: 1px solid var(--sk-line); border-radius: var(--sk-radius); background: var(--sk-surface); font-size: 14px; line-height: 1.45; animation: as-land 200ms var(--sk-ease) both; }
+.mw-next[hidden] { display: none; }
+.mw-next__line { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.mw-next__line[hidden] { display: none; }
+.mw-next__where { color: var(--sk-text); font-weight: 600; }
+.mw-next__pro { color: var(--sk-text-muted); flex: 1 1 240px; min-width: 0; }
+.mw-first__wait { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .mw-next { animation: none; } }
 .mw-barmsg[data-kind="error"], .mw-markhint[data-kind="error"] { color: var(--sk-danger); }
 .mw-barmsg[data-kind="done"], .mw-markhint[data-kind="done"] { color: var(--sk-text); }
 .mw-markhint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: -4px 0 0; color: var(--sk-text); overflow-wrap: anywhere; }

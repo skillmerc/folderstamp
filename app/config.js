@@ -80,7 +80,8 @@ export default {
   "appUrl": "https://folderstamp.skillmerc.com/app/",
   "redeemUrl": "https://folderstamp.skillmerc.com/redeem/",
   "redeemProduct": "folderstamp",
-  "support": "kyle+folderstamp@skillmerc.com",
+  "reviewUrl": "",
+  "support": "hello@skillmerc.com",
   "accent": "ocean",
   "benchmarks": [
     {

@@ -178,11 +178,20 @@ export const STRINGS = {
   "tool.noLogo": "Choose your logo first. The photos are ready.",
   "tool.working": "Marking {done} of {total}",
   "tool.done": "Done. {n} photos marked and saved in one ZIP.",
+  "tool.next.where": "The ZIP is with your browser's downloads.",
+  "tool.next.again": "Mark another batch",
+  "tool.next.pro": "A whole folder in one go, shop sizes and name patterns. {price}.",
+  "tool.next.left": "{n} photos stayed out of this ZIP. Pro marks the whole folder in one go. {price}.",
+  "tool.next.leftOne": "1 photo stayed out of this ZIP. Pro marks the whole folder in one go. {price}.",
   "tool.doneSome": "{n} photos are in the ZIP. {failed} could not be done: {list}.",
   "tool.cancelled": "Stopped. Nothing was downloaded.",
   "tool.noneDone": "No ZIP was made: none of the photos could be opened.",
   "tool.webpUnsupported": "This browser cannot save WebP files. Pick JPG or PNG and try again.",
   "tool.failed": "The ZIP was not made: {reason}",
+
+  "review.ask": "An honest review of {name} on AppSumo helps other people decide.",
+  "review.go": "Write a review",
+  "review.no": "No thanks",
 };
 
 export function t(key, vars = {}) {

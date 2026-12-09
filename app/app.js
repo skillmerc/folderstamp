@@ -11,6 +11,7 @@ import { proRoute } from "./route.js";
 import { t } from "./strings.js";
 import config from "./config.js";
 import { createCounter } from "./count.js";
+import { offerReview } from "./review-ask.js";
 
 const counter = createCounter(config, "app"); // app opened, photos added (once), and each finished export (src/app/count.js)
 counter.view();
@@ -43,7 +44,7 @@ function showTool() {
 
 $("open-pro").addEventListener("click", () => route.open());
 $("open-pro").textContent = t("licView.open");
-const tool = mountTool(toolBox, { isPro, onNeedPro: (m) => route.open(m), onFinish: () => counter.finish(), onAdd: () => counter.added() });
+const tool = mountTool(toolBox, { isPro, onNeedPro: (m) => route.open(m), onFinish: () => { counter.finish(); offerReview(toolBox, config); }, onAdd: () => counter.added() });
 paintPlan();
 route.start();
 licence.validate().then(paintPlan, paintPlan); // at most once a day; network trouble never turns Pro off

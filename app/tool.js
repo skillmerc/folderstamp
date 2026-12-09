@@ -108,7 +108,7 @@ export function gateTitle(feature) {
   return feature && `gate.pro.${feature}` in STRINGS ? t(`gate.pro.${feature}`, { max: FREE_LIMIT }) : t("gate.title");
 }
 export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = () => {} }) {
-  box.textContent = "";
+  box.textContent = ""; box.removeAttribute("aria-busy"); // the first-paint copy of the drop card (src/app/index.html) goes
   const state = { photos: [], selected: null, mark: { ...DEFAULT_MARK, text: "" }, longEdge: 2048, preset: "", fit: "crop", padColor: "#ffffff", format: "jpg", quality: 85, rename: "", logoUrl: null, busy: false, cancel: false };
   const nudges = makeNudges(), templates = makeTemplates(globalThis.localStorage);
   // A Pro control pressed on Free (task 2932): a short note with a Pro pill opens right under that control and the
@@ -154,6 +154,13 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
   const barMsg = el("p", "sk-hint mw-note mw-barmsg"); barMsg.hidden = true; // a copy of the export message for a download started here
   const skipped = el("p", "mw-skipped sk-muted", [], { role: "status" }); skipped.hidden = true;
   const grid = el("ul", "mw-grid", [], { "aria-label": "Photos" });
+  // After "Done" (task 3007, HQ walk-through 9 Dec): the line used to end there. Now one block says where the ZIP is,
+  // offers the next batch (the mark and every setting stay) and, on Free, says in one line what Pro adds, with its price.
+  const nextWhere = el("span", "mw-next__where"), nextPro = el("span", "mw-next__pro");
+  const nextAgain = el("button", "sk-btn sk-btn--sm", t("tool.next.again"), { type: "button" });
+  const nextSee = el("button", "mw-link mw-next__see", t("gate.see"), { type: "button" });
+  const nextProLine = el("p", "mw-next__line", [el("span", "sk-pill sk-pill--pro", t("tool.mark.tilePro")), " ", nextPro, " ", nextSee]);
+  const next = el("div", "mw-next", [el("p", "mw-next__line", [nextWhere, " ", nextAgain]), nextProLine], { role: "status", "aria-live": "polite" }); next.hidden = true;
   const stage = el("div", "mw-stage", [preview, el("div", "mw-gridbar", [countLine, el("span", "mw-gridbar__end", [clearBtn, moreBtn, barGo])]), barMsg, skipped, grid]);
   stage.hidden = true;
 
@@ -485,8 +492,19 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
     } catch { say(t("tool.drop.tryFail"), "error"); }
     finally { shopBtn.disabled = false; shopBtn.textContent = t("tool.drop.try", { n: SHOP_PHOTOS.length }); }
   }
+  /** The block under the Done line: n photos went in the ZIP, left stayed out (Free with more than 10). */
+  function showNext(after, n, left) {
+    nextWhere.textContent = t("tool.next.where");
+    const pro = isPro();
+    nextProLine.hidden = pro;
+    if (!pro) nextPro.textContent = left > 1 ? t("tool.next.left", { n: left, price: t("licView.price") }) : left === 1 ? t("tool.next.leftOne", { price: t("licView.price") }) : t("tool.next.pro", { price: t("licView.price") });
+    after.after(next); next.hidden = false; next.scrollIntoView?.({ block: "nearest" });
+  }
+  nextAgain.addEventListener("click", () => { clearAll(); pickBtn.focus(); });
+  nextSee.addEventListener("click", () => onNeedPro({ title: gateTitle() }));
   function clearAll() {
     if (state.busy) return;
+    next.hidden = true;
     for (const p of state.photos) if (p.url) URL.revokeObjectURL(p.url);
     state.photos = []; state.selected = null; grid.textContent = ""; previewBmp?.close(); previewBmp = null; nudges.clear(); paintNudge();
     skipped.hidden = true; say(""); dropMarkHint(); paintCount();
@@ -499,6 +517,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
     echoTo = from === barGo ? barMsg : from === hintGo ? markHint : null;
     if (echoTo !== barMsg) barMsg.hidden = true;
     let finished = false; // set once the ZIP is saved; the counter hears about it only after the batch has ended
+    next.hidden = true; const nextAfter = echoTo === barMsg ? barMsg : msg; // where the next-step block goes: under the line the eye is on
     state.mark = readMark();
     if (!state.photos.length) { say(t("tool.empty"), "error"); echoTo = null; return; }
     // No mark yet: not a dead end. The field takes focus with the line under it, which becomes a Download button once typed.
@@ -510,7 +529,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
     const blocked = [[state.mark.tile, "tile"], [state.mark.exact, "placement"], [nudges.size, "nudge"], [state.preset, "presets"], [state.rename, "rename"]]
       .find(([on, f]) => on && !allowed(pro, f));
     if (blocked) { echoTo = null; needPro(blocked[1]); return; }
-    const { run } = planBatch(state.photos.filter((p) => !p.li?.classList.contains("is-bad")), allowed(isPro(), "unlimited"), FREE_LIMIT);
+    const good = state.photos.filter((p) => !p.li?.classList.contains("is-bad")), { run } = planBatch(good, allowed(isPro(), "unlimited"), FREE_LIMIT);
     state.busy = true; state.cancel = false; root.classList.add("is-busy");
     go.hidden = true; stop.hidden = false; bar.hidden = false; barGo.disabled = true; barGo.setAttribute("aria-busy", "true"); setBar(0, run.length);
     try {
@@ -526,6 +545,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {}, onAdd = 
       if (r.failed.length) say(t("tool.doneSome", { n: r.names.length, failed: r.failed.length, list: r.failed.map((f) => `${f.name} (${f.reason})`).join("; ") }), "error");
       else say(t("tool.done", { n: r.names.length }), "done");
       finished = true;
+      showNext(nextAfter, r.names.length, good.length - run.length); // photos that could not be opened are not "stayed out": Pro would skip them too
     } catch (e) {
       say(t("tool.failed", { reason: String(e?.message || "").includes("WEBP") ? t("tool.webpUnsupported") : "the browser stopped it. Try fewer photos at a time." }), "error");
     } finally {
