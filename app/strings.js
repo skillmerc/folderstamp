@@ -4,6 +4,7 @@ import APP from "./config.js";
 
 const N = APP.name;
 const SUPPORT_EMAIL = APP.support;
+const HELLO = "hello@skillmerc.com"; // company alias for account help (lands in the company inbox); the server's own messages and /privacy/accounts/ still say kyle@skillmerc.com
 
 export const STRINGS = {
   "lic.empty.title": "Paste your license key first.",
@@ -197,6 +198,48 @@ export const STRINGS = {
   "tool.noneDone": "No ZIP was made: none of the photos could be opened.",
   "tool.webpUnsupported": "This browser cannot save WebP files. Pick JPG or PNG and try again.",
   "tool.failed": "The ZIP was not made: {reason}",
+
+  // SKILLMERC account sign-in (task 3031, src/app/account.js and the account card in licence-view.js). Shown only when
+  // app.config.js says accounts: true. No answer says whether an email has an account: a wrong email and a wrong
+  // password read the same. Every error says what to do next.
+  "acct.open": "Sign in",
+  "acct.openSigned": "Signed in",
+  "acct.title": "Sign in",
+  "acct.intro": `Got Pro with a deal code or on our site? Sign in with your SKILLMERC account and Pro turns on in this browser.`,
+  "acct.email": "Email",
+  "acct.password": "Password",
+  "acct.submit": "Sign in",
+  "acct.submitting": "Signing in",
+  "acct.forgot": "Forgot password?",
+  "acct.forgotHint": "Opens skillmerc.com in a new tab. First time signing in? Use it too: we email you a link to set a password.",
+  "acct.freeNote": "Free needs no account. Nothing is sent until you press Sign in.",
+  "acct.signedInAs": "Signed in as {who}.",
+  "acct.signOut": "Sign out",
+  "acct.signingOut": "Signing out",
+  "acct.signOutHint": "Turns Pro off here and frees this browser's seat, so you can use it on another browser. Your work on this device stays.",
+  "acct.delete": "Delete my account",
+  "acct.deleteHint": "Opens skillmerc.com in a new tab. Deleting the account does not cancel Pro: your license key keeps working in the browsers that have it.",
+  "acct.privacyLink": "What your account holds",
+  "acct.empty.title": "Type your email and password.",
+  "acct.empty.body": "Both are needed to sign in.",
+  "acct.wrong.title": "Not signed in: the email or password is wrong.",
+  "acct.wrong.body": "Check both and try again, or press Forgot password? and we email you a link to set a new one.",
+  "acct.nopro.title": `Not signed in: this account has no ${N} Pro yet.`,
+  "acct.nopro.body": `Redeem your deal code at ${APP.redeemUrl}, or get Pro on our site. Free features still work.`,
+  "acct.revoked.title": "Not signed in: the Pro on this account was refunded or cancelled.",
+  "acct.revoked.body": `If that looks wrong, write to ${HELLO} and we will sort it out. Free features still work.`,
+  "acct.rate.title": "Too many tries for now.",
+  "acct.rate.body": "Wait 15 minutes, then try again. Nothing has changed on this browser.",
+  "acct.trouble.title": "Could not sign you in just now.",
+  "acct.trouble.body": `Our server did not answer. Check your connection and try again in a minute, or write to ${HELLO}. Pro already on this browser keeps working.`,
+  "acct.seats.title": "Not signed in: your Pro is already on as many browsers as it allows.",
+  "acct.seats.body": `Press Sign out in ${N} on a browser you no longer use, then sign in here. Or write to ${HELLO} and we will free one.`,
+  "acct.signedIn.title": "You're signed in. Pro is on in this browser.",
+  "acct.signedIn.body": "Every Pro feature is open. Your photos still never leave this device.",
+  "acct.signedOut.title": "Signed out. This browser is Free again.",
+  "acct.signedOut.body": "Its seat is free for another browser. Your work on this device stays.",
+  "acct.signedOutOffline.title": "Signed out. This browser is Free again.",
+  "acct.signedOutOffline.body": `The license check could not be reached, so this browser's seat may still be held. Write to ${HELLO} and we will free it.`,
 
   "review.ask": "An honest review of {name} on AppSumo helps other people decide.",
   "review.go": "Write a review",

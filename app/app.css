@@ -169,3 +169,13 @@ body { margin: 0; }
 /* The Pro note beside a Pro control on Free (task 2932): kit hint words, the kit Pro pill, a See Pro link. */
 .mw-pronote { display: block; line-height: 1.7; }
 .mw-pronote .sk-pill { margin-right: 2px; vertical-align: 1px; }
+
+/* Task 3031: the account card (kit fields and buttons; only the layout here) */
+.as-account__form { display: flex; flex-direction: column; gap: 12px; }
+.as-account__actions { justify-content: flex-start; gap: 10px 18px; }
+.as-account__link { color: var(--sk-text); font-size: 14px; }
+.as-account__who { font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .as-account__form .sk-btn--primary { width: 100%; } }
+#open-signin[hidden] { display: none; }
+/* Task 3058: a result notice on the Pro screen keeps the same 16 px gap as the cards below it. */
+.as-bar + .sk-notice { margin-bottom: 16px; }

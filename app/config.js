@@ -48,7 +48,7 @@ export default {
     },
     {
       "q": "Do I need an account?",
-      "a": "No. Free opens straight away. Pro is a key you buy once, and one key works on up to 5 browsers."
+      "a": "No. Free opens straight away, with no account. Pro is a key you buy once, for up to 5 browsers. Redeemed an AppSumo code? It also made you a SKILLMERC account: sign in with it to turn Pro on in another browser."
     },
     {
       "q": "Can I get a refund on Pro?",
@@ -80,6 +80,7 @@ export default {
   "appUrl": "https://folderstamp.skillmerc.com/app/",
   "redeemUrl": "https://folderstamp.skillmerc.com/redeem/",
   "redeemProduct": "folderstamp",
+  "accounts": true,
   "reviewUrl": "",
   "support": "hello@skillmerc.com",
   "accent": "ocean",

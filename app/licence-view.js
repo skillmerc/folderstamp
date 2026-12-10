@@ -4,6 +4,7 @@
 import { t } from "./strings.js";
 import APP from "./config.js";
 import { getProUrl } from "./gate.js";
+import { RESET_URL, DELETE_URL, PRIVACY_URL } from "./account.js";
 
 const el = (tag, cls, kids = []) => { const e = document.createElement(tag); if (cls) e.className = cls; for (const k of [].concat(kids)) if (k != null) e.append(typeof k === "string" ? document.createTextNode(k) : k); return e; };
 
@@ -13,10 +14,10 @@ export function getProLink(cls = "sk-btn sk-btn--primary") {
   return a;
 }
 
-export function renderLicence(box, licence, { onChange, onBack, message = null } = {}) {
+export function renderLicence(box, licence, { onChange, onBack, message = null, focusId = null } = {}) {
   box.textContent = "";
   const st = licence.status();
-  const redraw = (m) => renderLicence(box, licence, { onChange, onBack, message: m });
+  const redraw = (m, f = null) => renderLicence(box, licence, { onChange, onBack, message: m, focusId: f });
   const title = el("h1", "as-h1", t("licView.title")); title.tabIndex = -1;
   box.append(el("div", "as-bar", [title, button(t("licView.back"), "", onBack)]));
   if (message) {
@@ -24,6 +25,9 @@ export function renderLicence(box, licence, { onChange, onBack, message = null }
     n.setAttribute("role", message.kind === "error" ? "alert" : "status");
     box.append(n);
   }
+  // Task 3031: the SKILLMERC account card first (sign in, or who is signed in). Only with accounts: true in app.config.js.
+  // Pro from a pasted key shows no card.
+  if (ACCOUNT && (!st.pro || ACCOUNT.status())) box.append(accountCard(box, onChange, redraw));
   const card = el("section", "sk-card as-card");
   card.append(el("div", "sk-card__head", [el("h2", "sk-card__label", t("licView.plan")), el("span", `sk-pill sk-pill--${st.pro ? "pro" : "free"}`, st.label)]));
   card.append(el("p", "", st.detail));
@@ -67,7 +71,8 @@ export function renderLicence(box, licence, { onChange, onBack, message = null }
     el("p", "sk-muted", t("licView.seller")),
     el("p", "sk-muted", t("licView.version", { version: APP.version })),
   ]));
-  title.focus?.();
+  const want = focusId && box.querySelector?.(`#${focusId}`);
+  (want || title).focus?.();
 }
 
 // The kit's notice icons (brand/kit/sample.html #i-info, #i-ok; the redeem page's closed notice uses the same info
@@ -90,3 +95,61 @@ function button(label, cls, onClick) {
   return b;
 }
 function busy(b, label) { b.disabled = true; b.setAttribute("aria-busy", "true"); b.textContent = label; }
+
+// Task 3031 (ACCOUNTS-SPEC 5.2, 5.5): the SKILLMERC account card, ported from Rowrecipe. Name and email go in as text
+// nodes (el), never as HTML. Kit parts only: sk-card, sk-field, sk-label, sk-input, sk-btn. Delete my account is a link
+// to skillmerc.com, where the person confirms with their password.
+let ACCOUNT = null;
+let typedEmail = "";
+/** The page's account (src/app/account.js), or null: then this screen is the key-only screen. */
+export function useAccount(a) { ACCOUNT = a || null; typedEmail = ""; }
+function field(id, labelText, type, autocomplete, max) {
+  const input = el("input", "sk-input"); input.id = id; input.type = type; input.autocomplete = autocomplete; input.required = true; input.maxLength = max; input.spellcheck = false;
+  const label = el("label", "sk-label", labelText); label.htmlFor = id;
+  return { input, box: el("div", "sk-field", [label, input]) };
+}
+/** A link to a page on skillmerc.com, opened in a new tab so nothing open here is lost. */
+function outLink(cls, text, url) { const a = el("a", cls, text); a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; }
+function accountCard(box, onChange, redraw) {
+  const who = ACCOUNT.status();
+  const card = el("section", "sk-card as-card as-account");
+  const head = el("h2", "sk-card__label", who ? t("acct.openSigned") : t("acct.title")); head.id = "acct-title";
+  card.setAttribute("aria-labelledby", "acct-title");
+  card.append(el("div", "sk-card__head", [head]));
+  if (who) {
+    card.append(el("p", "as-account__who", t("acct.signedInAs", { who: who.name ? `${who.name} (${who.email})` : who.email })));
+    const out = button(t("acct.signOut"), "", async () => {
+      busy(out, t("acct.signingOut"));
+      const r = await ACCOUNT.signOut();
+      onChange?.();
+      redraw(r.message);
+    });
+    out.id = "acct-signout";
+    const del = outLink("as-account__link", t("acct.delete"), DELETE_URL); del.id = "acct-delete"; del.setAttribute("aria-describedby", "acct-delete-hint");
+    const delHint = el("p", "sk-muted", t("acct.deleteHint")); delHint.id = "acct-delete-hint";
+    card.append(el("div", "as-row as-account__actions", [out, del]), el("p", "sk-muted", t("acct.signOutHint")), delHint);
+  } else {
+    card.append(el("p", "sk-muted", t("acct.intro")));
+    const email = field("acct-email", t("acct.email"), "email", "email", 254);
+    email.input.value = typedEmail || ACCOUNT.lastEmail();
+    const pw = field("acct-password", t("acct.password"), "password", "current-password", 128);
+    const go = el("button", "sk-btn sk-btn--primary", t("acct.submit")); go.type = "submit"; go.id = "acct-submit";
+    const forgot = outLink("as-account__link", t("acct.forgot"), RESET_URL); forgot.id = "acct-forgot"; forgot.setAttribute("aria-describedby", "acct-forgot-hint");
+    const form = el("form", "as-account__form", [email.box, pw.box, el("div", "as-row as-account__actions", [go, forgot])]);
+    form.setAttribute("novalidate", "");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (go.disabled) return;
+      busy(go, t("acct.submitting"));
+      typedEmail = email.input.value.trim();
+      const r = await ACCOUNT.signIn(email.input.value, pw.input.value);
+      pw.input.value = ""; // the password is never left on screen or kept
+      onChange?.();
+      if (r.ok) typedEmail = "";
+      redraw(r.message, r.ok ? null : r.state === "empty" && !typedEmail ? "acct-email" : "acct-password");
+    });
+    const forgotHint = el("p", "sk-muted", t("acct.forgotHint")); forgotHint.id = "acct-forgot-hint";
+    card.append(form, forgotHint, el("p", "sk-muted", [t("acct.freeNote"), " ", outLink("", t("acct.privacyLink"), PRIVACY_URL), "."]));
+  }
+  return card;
+}
