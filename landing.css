@@ -92,3 +92,6 @@
 @media (max-width: 360px) { .lp-top, .lp-main { padding-left: 16px; padding-right: 16px; } .lp-foot { width: calc(100% - 32px); } .lp-cta .sk-btn { flex: 1 1 100%; } .lp-open { flex: 1 1 100%; margin-right: 0; } }
 @media (max-width: 960px) and (min-width: 721px) { .lp-for-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .lp-hero, .lp-player[open] { animation: none; } .lp-play { transition: none; } .lp-q summary::after { transition: none; } }
+/* 3093: Log in, Sign up at every width */
+.lp-top__end { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+@media (max-width: 400px) { .lp-top__app { display: none; } }

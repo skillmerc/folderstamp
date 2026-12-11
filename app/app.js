@@ -57,5 +57,5 @@ $("open-pro").textContent = t("licView.open");
 const tool = mountTool(toolBox, { isPro, onNeedPro: (m) => route.open(m), onFinish: () => { counter.finish(); offerReview(toolBox, config); }, onAdd: () => counter.added() });
 paintPlan();
 route.start();
-if (account && location.hash === "#signin") showSignIn(); // the redeem page's "Open and sign in" link
+if (account && location.hash === "#signin") { history.replaceState(null, "", location.pathname + location.search); showSignIn(); } // the redeem page's "Open and sign in" link
 licence.validate().then(paintPlan, paintPlan); // at most once a day; network trouble never turns Pro off
