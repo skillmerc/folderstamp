@@ -16,13 +16,13 @@ import APP from "./config.js";
 import { t } from "./strings.js";
 
 export const ACCOUNT_API = "https://api.skillmerc.com/api/account/";
-export const RESET_URL = "https://skillmerc.com/account/reset/";
 export const DELETE_URL = "https://skillmerc.com/account/delete/";
 export const PRIVACY_URL = "https://skillmerc.com/privacy/accounts/";
 export const TIMEOUT_MS = 15000;
 /** The product key on the account API: the redeem product key (usually the slug). */
 export const productKey = (app = APP) => String(app.redeemProduct || app.slug || "");
 export const accountItem = (app = APP) => `${app.slug}.account`;
+export const RESET_URL = "https://skillmerc.com/account/reset/" + (/^[a-z]{1,40}$/.test(productKey()) ? "?product=" + productKey() : ""); // 3266
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const msg = (kind, key) => ({ kind, title: t(`acct.${key}.title`), body: t(`acct.${key}.body`) });
 
