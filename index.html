@@ -1,89 +1,99 @@
 <!doctype html>
-<html lang="en" class="sk-root sk-accent-ocean" data-theme="dark">
+<html lang="en" class="sk-root" data-page="home">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; script-src 'self'; img-src 'self'; media-src 'self'; connect-src https://api.skillmerc.com">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; connect-src https://api.freemius.com https://api.skillmerc.com">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Folderstamp: batch watermark photos with your logo, no upload</title>
-<meta name="description" content="Your logo on every photo in a folder, no upload. For online sellers and photographers. Watermark and resize free. Pro adds shop sizes and renaming.">
+<title>Watermark photos in bulk, free and private | Folderstamp</title>
+<meta name="description" content="Type your name once and it lands on every photo in the folder, placed where it reads best. Free, no photo limit, no sign-up, and nothing is uploaded.">
 <link rel="canonical" href="https://folderstamp.skillmerc.com/">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta property="og:title" content="Folderstamp">
-<meta property="og:description" content="Your logo on every photo in a folder, no upload. For online sellers and photographers. Watermark and resize free. Pro adds shop sizes and renaming.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/180.png">
+<link rel="manifest" href="./app.webmanifest">
+<meta name="theme-color" content="#f5f5f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121215" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Watermark photos in bulk, free and private | Folderstamp">
+<meta property="og:description" content="Type your name once and it lands on every photo in the folder, placed where it reads best. Free, no photo limit, no sign-up, and nothing is uploaded.">
 <meta property="og:url" content="https://folderstamp.skillmerc.com/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Folderstamp">
 <meta property="og:image" content="https://folderstamp.skillmerc.com/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Folderstamp: one mark on a batch of shop photos">
+<meta property="og:image:alt" content="Folderstamp: Put your name on every photo.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://folderstamp.skillmerc.com/og.jpg">
-<meta name="twitter:image:alt" content="Folderstamp: one mark on a batch of shop photos">
-<link rel="stylesheet" href="vendor/kit/tokens.css">
-<link rel="stylesheet" href="vendor/kit/kit.css">
-<link rel="stylesheet" href="landing.css">
-<script src="landing.js" defer></script>
-<script type="module" src="visit.js"></script>
+<meta name="twitter:image:alt" content="Folderstamp: Put your name on every photo.">
+<link rel="preload" href="./vendor/kit/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./vendor/kit/tokens.css">
+<link rel="stylesheet" href="./vendor/kit/kit.css">
+<link rel="stylesheet" href="./app/app.css">
+<link rel="preload" href="./app/fonts/signature-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./app/shop-photos/striped-mug.webp" as="image" type="image/webp" media="(min-width: 721px)" fetchpriority="high">
+<link rel="preload" href="./app/shop-photos/s/striped-mug.webp" as="image" type="image/webp" media="(max-width: 720px)" fetchpriority="high">
+<link rel="preload" href="./app/shop-photos/pink-flowers-vase.webp" as="image" type="image/webp" media="(min-width: 721px)" fetchpriority="high">
+<link rel="preload" href="./app/shop-photos/s/pink-flowers-vase.webp" as="image" type="image/webp" media="(max-width: 720px)" fetchpriority="high">
+<link rel="preload" href="./app/shop-photos/leather-bag.webp" as="image" type="image/webp" media="(min-width: 721px)" fetchpriority="high">
+<link rel="preload" href="./app/shop-photos/s/leather-bag.webp" as="image" type="image/webp" media="(max-width: 720px)" fetchpriority="high">
+<link rel="preload" href="./app/shop-photos/handmade-soap.webp" as="image" type="image/webp" media="(min-width: 721px)" fetchpriority="high">
+<link rel="preload" href="./app/shop-photos/s/handmade-soap.webp" as="image" type="image/webp" media="(max-width: 720px)" fetchpriority="high">
+<link rel="modulepreload" href="./app/licence.js">
+<link rel="modulepreload" href="./app/strings.js">
+<link rel="modulepreload" href="./app/config.js">
+<link rel="modulepreload" href="./app/gate.js">
+<link rel="modulepreload" href="./app/studio/studio.js">
+<link rel="modulepreload" href="./app/studio/ui.js">
+<link rel="modulepreload" href="./app/studio/wall.js">
+<link rel="modulepreload" href="./app/engine/rows.js">
+<link rel="modulepreload" href="./app/studio/viewer.js">
+<link rel="modulepreload" href="./app/engine/mark.js">
+<link rel="modulepreload" href="./app/studio/panel.js">
+<link rel="modulepreload" href="./app/engine/sizes.js">
+<link rel="modulepreload" href="./app/engine/names.js">
+<link rel="modulepreload" href="./app/engine/naming.js">
+<link rel="modulepreload" href="./app/studio/intake.js">
+<link rel="modulepreload" href="./app/studio/save.js">
+<link rel="modulepreload" href="./app/engine/zip.js">
+<link rel="modulepreload" href="./app/engine/compose.js">
+<link rel="modulepreload" href="./app/engine/calm.js">
+<link rel="modulepreload" href="./app/engine/head.js">
+<link rel="modulepreload" href="./app/engine/work.js">
+<link rel="modulepreload" href="./app/engine/metadata.js">
+<link rel="modulepreload" href="./app/engine/owner.js">
+<link rel="modulepreload" href="./app/engine/heic.js">
+<link rel="modulepreload" href="./app/engine/pool.js">
+<link rel="modulepreload" href="./app/engine/logo.js">
+<link rel="modulepreload" href="./app/samples.js">
+<link rel="modulepreload" href="./app/studio/below.js">
+<link rel="modulepreload" href="./app/licence-view.js">
+<link rel="modulepreload" href="./app/account.js">
+<link rel="modulepreload" href="./app/route.js">
+<link rel="modulepreload" href="./app/count.js">
+<link rel="modulepreload" href="./app/review-ask.js">
+<script type="module" src="./app/app.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Folderstamp","url":"https://folderstamp.skillmerc.com/","description":"Type your name once and it lands on every photo in the folder, placed where it reads best. Free, no photo limit, no sign-up, and nothing is uploaded.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"A current Chrome, Edge, Safari or Firefox","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"SKILLMERC","url":"https://skillmerc.com/"}}</script>
 </head>
-<body class="lp">
-<!-- The landing page: the ONLY address a store, directory or buyer is given (company/store-gate.md). The first screen
-     answers what it does (#what), who it is for (#who) and what it costs (#price); ci/shots.mjs fails a width where
-     any of the three sits below the fold. Every value comes from app.config.js through scripts/build.mjs. -->
-<header class="lp-top">
-  <a class="lp-brand" href="./">Folderstamp</a>
-  <span class="lp-top__end"><a class="sk-btn sk-btn--quiet sk-btn--sm lp-top__app" href="https://folderstamp.skillmerc.com/app/">Open the app</a><a class="sk-btn sk-btn--quiet sk-btn--sm" id="login" href="https://folderstamp.skillmerc.com/app/#signin">Log in</a><a class="sk-btn sk-btn--sm" id="signup" href="redeem/">Sign up</a></span>
+<body>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b-paper" x="0.5" y="3" width="23" height="18.5" rx="5"/><rect class="b-mark" x="11" y="14.6" width="9" height="3.6" rx="1.8"/></svg>Folderstamp</a>
+  <nav class="top__end" aria-label="Folderstamp"><button class="btn btn--quiet" type="button" id="install" hidden>Install</button><a class="btn btn--quiet" id="to-pro" href="#get-pro">Pro</a><button class="btn btn--quiet" type="button" id="open-signin">Sign in</button></nav>
 </header>
-<main class="lp-main">
-  <section class="lp-hero" aria-labelledby="what">
-    <h1 class="lp-what" id="what">Your logo on every photo in the folder. Your photos never leave your computer.</h1>
-    <p class="lp-who" id="who">For online sellers and photographers. Watermark and resize free. Pro adds shop sizes and renaming.</p>
-    <p class="lp-price" id="price">No mark of ours on your photos. Pro <strong>USD 39 once</strong>, plus VAT where it applies.</p>
-    <p class="lp-cta"><span class="lp-open"><a class="sk-btn sk-btn--primary" href="https://folderstamp.skillmerc.com/app/">Open Folderstamp</a><span class="lp-free" id="free">Free for 10 photos a batch</span></span><a class="sk-btn lp-watch" id="watch" href="recording.mp4" aria-haspopup="dialog"><svg class="lp-watch__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/></svg>Watch it work (1 min)</a><a class="sk-btn sk-btn--quiet" href="#get-pro">See Pro</a></p>
-    <p class="lp-trust">Your photos never leave your device. Nothing is uploaded, and location data is removed from every photo you save.</p>
-  </section>
-  <dialog class="sk-modal lp-player" id="player" aria-labelledby="player-title">
-    <div class="lp-player__head"><h2 class="sk-modal__title lp-player__title" id="player-title">Folderstamp at work</h2><button type="button" class="sk-btn sk-btn--sm" id="player-close">Close</button></div>
-    <div class="lp-player__frame"><video class="lp-player__video" muted playsinline preload="none" poster="poster.png" width="1280" height="800"><source src="recording.mp4" type="video/mp4"></video><button type="button" class="lp-play" id="player-play"><svg class="lp-play__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/></svg><span>Play</span><span class="lp-play__len">1 min</span></button></div>
-    <p class="lp-player__note">One minute in the real app, no sound: eight shop photos get one mark, then a typed mark, shop sizes <span class="sk-pill sk-pill--pro lp-pro">Pro</span> and the ZIP.</p>
-  </dialog>
-  <section class="lp-shots" aria-label="Folderstamp at work">
-    <figure class="lp-shot"><img src="shots/shop-photos-marked-1280.webp" alt="Eight shop photos with the same mark in the same corner, set once" loading="lazy" decoding="async"><figcaption>Eight shop photos with the same mark in the same corner, set once</figcaption></figure>
-    <figure class="lp-shot"><img src="shots/pro-square-pad-390.webp" alt="Pro: the square 2000 x 2000 shop size, padded to fit in black" loading="lazy" decoding="async"><figcaption>Pro: the square 2000 x 2000 shop size, padded to fit in black</figcaption></figure>
-    <figure class="lp-shot"><img src="shots/free-zip-done-1280.webp" alt="Free: 10 photos marked and saved in one ZIP, location data removed" loading="lazy" decoding="async"><figcaption>Free: 10 photos marked and saved in one ZIP, location data removed</figcaption></figure>
-    <figure class="lp-shot"><img src="shots/phone-390.webp" alt="The same batch on a phone" loading="lazy" decoding="async"><figcaption>The same batch on a phone</figcaption></figure>
-  </section>
-  <section class="lp-how" aria-labelledby="how">
-    <h2 class="lp-h2" id="how">How it works</h2>
-    <ol class="lp-steps"><li>Drop in your photos or a whole folder.</li><li>Add your logo or text and watch it land on every photo.</li><li>Pick a size, then download one ZIP. Shop sizes and name patterns are <span class="lp-pro-run"><span class="sk-pill sk-pill--pro lp-pro">Pro</span>.</span></li></ol>
-    <p class="lp-guide">The full walk-through, start to finish: <a href="https://skillmerc.com/guides/watermark-product-photos-in-bulk/">how to watermark product photos in bulk</a>.</p>
-  </section>
-  <section class="lp-for" aria-labelledby="for">
-    <h2 class="lp-h2" id="for">Made for</h2>
-    <ul class="lp-for-row"><li><strong>Etsy sellers</strong><span>Your mark on every shot. One square size for all of them with <span class="lp-pro-run"><span class="sk-pill sk-pill--pro lp-pro">Pro</span>.</span></span></li><li><strong>Social sellers</strong><span>Your name on each photo you post, so a shared copy still points back to you.</span></li><li><strong>Shopify stores</strong><span>One mark across the catalogue. The same size and file names with <span class="lp-pro-run"><span class="sk-pill sk-pill--pro lp-pro">Pro</span>.</span></span></li><li><strong>Photographers</strong><span>Your logo in the same spot on portrait and landscape shots alike.</span></li></ul>
-  </section>
-  <section class="lp-plans" id="get-pro" aria-labelledby="plans">
-    <h2 class="lp-h2" id="plans">Free and Pro</h2>
-    <div class="lp-plan-row"><article class="lp-plan"><h3>Free</h3><p class="lp-plan__price">USD 0</p><p>Text and logo marks, 9-point position, resize by long edge, JPG, PNG or WebP, 10 photos a batch. No mark of ours.</p><p class="lp-buy"><a class="sk-btn" href="https://folderstamp.skillmerc.com/app/">Open the app</a></p></article><article class="lp-plan lp-plan--pro"><h3>Pro</h3><p class="lp-plan__price">USD 39 <span>once</span></p><p class="lp-plan__tax">Prices exclude VAT or sales tax. The checkout adds it where your country charges it.</p><p>Unlimited photos, shop sizes (crop or pad), repeated mark, saved templates, rename patterns, exact placement, nudge.</p><p class="lp-buy"><a class="sk-btn sk-btn--primary" href="https://checkout.freemius.com/app/47414/plan/83458/licenses/5/?billing_cycle=lifetime">Get Pro for USD 39</a></p></article></div>
-    <p class="lp-fine">One Pro key works on up to 5 browsers. Pro bought here has a 14-day money-back guarantee. Have an AppSumo code? <a href="redeem/">Redeem it here</a>.</p>
-  </section>
-  <section class="lp-faq" aria-labelledby="faq">
-    <h2 class="lp-h2" id="faq">Questions</h2>
-    <details class="lp-q"><summary>Do my photos get uploaded?</summary><p>No. Folderstamp works inside your browser, on your own computer or phone. Your photos are never sent anywhere, and location data is removed from every photo you save.</p></details>
-    <details class="lp-q"><summary>Will it open iPhone photos (HEIC)?</summary><p>Most browsers cannot open HEIC files yet, so Folderstamp leaves them out and tells you which ones. On the iPhone, set Settings, Camera, Formats to Most Compatible, or share the photos as JPG, then add them again.</p></details>
-    <details class="lp-q"><summary>What happens after 10 photos?</summary><p>Free marks 10 photos at a time and puts those 10 in the ZIP. Start over with the next 10, or get Pro to mark the whole folder in one go.</p></details>
-    <details class="lp-q"><summary>Do I need an account?</summary><p>No. Free opens straight away, with no account. Pro is a key you buy once, for up to 5 browsers. Redeemed an AppSumo code? It also made you a SKILLMERC account: sign in with it to turn Pro on in another browser.</p></details>
-    <details class="lp-q"><summary>Can I get a refund on Pro?</summary><p>Yes. Pro bought on this page can be refunded within 14 days of purchase, no questions asked. Email the support address below with your order email.</p></details>
-    <details class="lp-q"><summary>Does it do video or PDF?</summary><p>No. Folderstamp is for photos: JPG, PNG, WebP and the other image types your browser can open.</p></details>
-  </section>
+<main>
+  <section class="hero"><h1>Put <span class="hero__name is-empty" id="hero-name">your name</span> on every photo.</h1><p>White where it is dark, black where it is light, in a calm spot on each. A free watermark tool, and nothing is uploaded.</p></section>
+  <section class="studio" id="tool" aria-label="Folderstamp" data-start="{}"></section>
+  <section class="probox" id="pro" hidden></section>
+  <noscript><p class="hero">Folderstamp works inside your browser and needs JavaScript turned on.</p></noscript>
+<div class="below" id="below">
+  <section class="bit"><div class="bit__head"><h2>Four ways to wear it</h2><p>These are drawn live, with your name. Press one to put it on your photos.</p></div><div class="four"><button class="four__b" type="button" data-set-look="corner"><canvas data-look="corner" data-photo="leather-bag.jpg" width="900" height="600"></canvas><b>Corner</b><span>Quiet, and out of the way of the picture.</span></button><button class="four__b" type="button" data-set-look="across"><canvas data-look="across" data-photo="terrarium.jpg" width="900" height="600"></canvas><b>Across</b><span>One line, edge to edge.</span></button><button class="four__b" type="button" data-set-look="repeat"><canvas data-look="repeat" data-photo="leather-notebook.jpg" width="900" height="600"></canvas><b>Repeat</b><span>For proofs. Hard to crop out.</span></button><button class="four__b" type="button" data-set-look="frame"><canvas data-look="frame" data-photo="striped-mug.jpg" width="900" height="600"></canvas><b>Border</b><span>White paper, with your camera settings under the photo.</span></button></div></section>
+  <section class="bit"><div class="bit__head"><h2>It looks before it prints</h2><p>Each photo gets white or black ink, whichever reads, in a calm spot. Don't agree with one? Open it and drag the mark where you want it.</p></div><div class="spots"><canvas data-photo="honey-jar.jpg" width="700" height="700" aria-hidden="true"></canvas><canvas data-photo="handmade-soap.jpg" width="700" height="700" aria-hidden="true"></canvas><canvas data-photo="pink-flowers-vase.jpg" width="700" height="700" aria-hidden="true"></canvas></div></section>
+  <section class="bit"><div class="bit__head"><h2>Your photos stay yours</h2></div><ul class="plain"><li><b>Nothing is uploaded</b><span>Your photos are opened, marked and saved on your own device. Turn the internet off and it still works.</span></li><li><b>Originals stay as they are</b><span>Finished copies go into a new folder, a ZIP or your phone. Nothing is ever replaced.</span></li><li><b>Your name goes inside too</b><span>It is written into each JPG and PNG as the creator and copyright line, which Google Images and photo apps can show.</span></li><li><b>Your location is removed</b><span>Where and when a photo was taken, and the camera's serial number, never make it into a copy.</span></li><li><b>Folders stay folders</b><span>Drop a shoot with folders in it and the copies come back in the same folders, with the same names.</span></li><li><b>Hundreds at once</b><span>Your computer works on several photos at a time, and you can watch them finish.</span></li></ul></section>
+  <section class="bit" id="get-pro"><div class="bit__head"><h2>Free is the whole tool</h2><p>Pro is for people who do this every week.</p></div><div class="deal"><article class="deal__c"><div><h3>Free</h3><p class="deal__n">USD 0</p></div><ul><li>Any number of photos</li><li>All four looks, every letter style and your logo</li><li>Save to a folder, one ZIP or your phone</li><li>Any one size, as JPG, PNG or WebP</li></ul><p><button class="btn" type="button" data-choose>Choose photos</button></p><p class="deal__fine">No account, and no mark of ours on your photos.</p></article><article class="deal__c"><div><h3>Pro</h3><p class="deal__n">USD 39 <small>once</small></p></div><ul><li>Everything in Free</li><li>Several sizes in one save, a folder for each</li><li>File names your way, in order or by date taken</li><li>A saved mark for each client or shop</li></ul><p><a class="btn btn--go" href="https://checkout.freemius.com/app/47414/plan/83458/licenses/5/?billing_cycle=lifetime">Get Pro</a> <button class="btn btn--quiet" type="button" data-have-key>I have a key</button></p><p class="deal__fine">Yours for good, on up to 5 browsers. Full refund within 14 days. VAT or sales tax is added at the checkout where your country charges it.</p></article></div></section>
+  <section class="bit asks" id="questions"><div class="bit__head"><h2>Questions</h2></div><details><summary>Do my photos get uploaded?</summary><p>No. Folderstamp runs inside your browser, on your own computer or phone. Your photos are not sent anywhere, and there is no account to make. Once the page is open you can turn the internet off and it still works.</p></details><details><summary>What is the catch with free?</summary><p>There is none. Free has no photo limit, no sign-up and no mark of ours on your work. Pro is a single payment for people who need several sizes at once, file name patterns or a saved mark for each client, and it pays for the rest.</p></details><details><summary>Are my original files changed?</summary><p>Never. Folderstamp only reads them. Finished copies go into a new folder, a ZIP or your phone's Photos, and nothing that is already there is replaced.</p></details><details><summary>Does it open iPhone photos (HEIC)?</summary><p>Yes. Chrome opens them on Macs, and on Windows and Android devices whose video chip can read them. Safari 17 and later opens them on any Mac, iPhone or iPad. If yours cannot, Folderstamp says so straight away.</p></details><details><summary>Will my photos lose quality?</summary><p>Copies keep their full size unless you choose a smaller one, and JPGs are saved at high quality. On an iPhone or iPad, a photo above 16 megapixels is saved at about 16, and Folderstamp tells you. Wide colour from newer iPhones and cameras is saved in standard web colour, which every screen shows the same way.</p></details><details><summary>Does a watermark stop people taking my photos?</summary><p>It will not stop a determined thief. It does make sure your name travels with the photo when it is shared, and it makes quiet reuse awkward. For proofs, the Repeat look is the hardest to crop out.</p></details></section>
+  <section class="bit"><div class="bit__head"><h2>One tool, set up for one job</h2></div><ul class="more-jobs"><li><a class="btn" href="./add-logo-to-photos/">Add your logo to photos</a></li><li><a class="btn" href="./proof-watermark/">Watermark client proofs</a></li><li><a class="btn" href="./add-border-to-photos/">Add a border and camera settings</a></li><li><a class="btn" href="./bulk-image-resizer/">Resize a whole folder</a></li><li><a class="btn" href="./heic-to-jpg/">Turn iPhone HEIC into JPG</a></li><li><a class="btn" href="./remove-photo-metadata/">Remove location and metadata</a></li><li><a class="btn" href="./signature-on-photos/">Sign your photos</a></li></ul></section>
+  <section class="last"><h2>Your name. Every photo.</h2><button class="btn btn--go btn--big" type="button" data-choose>Choose photos</button></section>
+</div>
 </main>
-<footer class="lp-foot">
-  <span class="sk-made"><svg class="sk-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#050506"/><circle cx="14" cy="18" r="10.2" fill="#fff"/><circle cx="23.4" cy="9.2" r="6.2" fill="#050506"/><circle cx="23.4" cy="9.2" r="4.5" fill="#ff5a36"/></svg>Made by SKILLMERC</span>
-  <a href="https://skillmerc.com/privacy/folderstamp/">Privacy</a>
-  <a href="https://skillmerc.com/terms/">Terms</a>
-  <a href="mailto:hello@skillmerc.com">hello@skillmerc.com</a>
-  <a href="redeem/">Redeem a code</a>
-  <a href="https://twelve.tools" target="_blank" rel="noopener">Twelve Tools directory</a>
-</footer>
+<footer class="foot"><a class="foot__made" href="https://skillmerc.com/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#050506"/><circle cx="14" cy="18" r="10.2" fill="#fff"/><circle cx="23.4" cy="9.2" r="6.2" fill="#050506"/><circle cx="23.4" cy="9.2" r="4.5" fill="#ff5a36"/></svg>Made by SKILLMERC</a><a href="https://skillmerc.com/privacy/folderstamp/">Privacy</a><a href="https://skillmerc.com/terms/">Terms</a><a href="mailto:hello@skillmerc.com">hello@skillmerc.com</a><a href="./redeem/">Redeem a code</a><a href="https://twelve.tools" target="_blank" rel="noopener">Twelve Tools directory</a></footer>
 </body>
 </html>

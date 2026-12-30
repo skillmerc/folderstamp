@@ -1,12 +1,14 @@
 // Counting for a SKILLMERC paid web app (plans/factory/folderstamp-first-users.md "HQ rulings" 1). Four events go to the
 // HQ tracker, in the payload the site and the share-tool shell already send (ventures/web-tools/_shell/src/count.js,
 // playbooks/site-analytics.md "What is recorded"):
-//   landing view      e "view"    p "/<product host>/"       once when the product page loads (src/landing/visit.js)
-//   app opened        e "view"    p "/<product host>/app/"   once when the app loads (src/app/app.js)
-//   photos added      e "pick"    p "/<product host>/app/"   once per app load, the first time photos are added (own or
-//                                                               the sample shop photos; task 2958), so the first-export path
-//                                                               shows where people stop: opened, added, finished
-//   export finished   e "finish"  p "/<product host>/app/"   after an export is done and saved, never while it runs
+//   page opened       e "view"    p "/<product host>/"       the front page, once per load; a job page adds its own path,
+//                                                               "/<product host>/bulk-image-resizer/"
+//   app opened        e "view"    p "/<product host>/app/"   the bare app (installed, or a mark link)
+//   photos added      e "pick"    p "/<product host>/app/"   once per load, the first time someone's own photos are in, on
+//                                                               whichever page they are, so one series shows where people stop
+//   save finished     e "finish"  p "/<product host>/app/"   after the last file is out, never while it runs
+// All messages of one load carry the same random page-view id, so tools/site-stats.mjs can say which page the photos were
+// added and saved on.
 // The product host leads the path so these rows never mix with skillmerc.com's own pages in site_events.
 // No cookies, no ids kept anywhere (a fresh random page-view id per load, like the share-tool shell), nothing about the
 // person and nothing about the work: never a file name, a size, a photo, a count or a setting.
@@ -59,20 +61,20 @@ export function refOf(referrer, host, base = "/") {
   try { if (!referrer) return ""; const u = new URL(referrer); return u.hostname === host && u.pathname.startsWith(base) ? "" : u.hostname + u.pathname; } catch { return ""; }
 }
 
-/** One message, pure. ctx: { id, host, referrer, search, width, tz, lang, site?, base? }; place: "landing" or "app"; e: "view", "pick" or "finish".
+/** One message, pure. ctx: { id, host, referrer, search, width, tz, lang, site?, base? }; place: "landing" (the front page), "app" or a job page's path; e: "view", "pick" or "finish".
  *  host is the product key (p); site and base, when set, are where it is served (the referrer check). */
 export function payload(ctx, place, e) {
   const q = new URLSearchParams(ctx.search || "");
   return {
-    v: 1, id: cut(ctx.id, 40), e, p: `/${ctx.host}/${place === "app" ? "app/" : ""}`,
+    v: 1, id: cut(ctx.id, 40), e, p: `/${ctx.host}/${place === "landing" ? "" : `${place}/`}`,
     r: refOf(ctx.referrer, ctx.site || ctx.host, ctx.base || "/"), us: cut(q.get("utm_source")), um: cut(q.get("utm_medium")), uc: cut(q.get("utm_campaign")),
     w: Number.isFinite(ctx.width) ? Math.round(ctx.width) : 0, tz: cut(ctx.tz, 64), l: cut(ctx.lang, 35), t: "", z: "",
   };
 }
 
 /**
- * The counter for one page load. place: "landing" or "app". env (all optional, for tests): { nav, win, loc, doc, storage, send, random }.
- * Returns { view(), added(), finish(), sent, on, reason }: view and added once per load; finish once per finished export.
+ * The counter for one page load. place: as in payload. env.id: another counter's id, when two speak for the same page load. The rest of env is for tests: { nav, win, loc, doc, storage, send, random }.
+ * Returns { view(), added(), finish(), sent, on, reason, id }: view and added once per load; finish once per finished export.
  */
 export function createCounter(cfg, place, env = {}) {
   const g = typeof globalThis === "object" ? globalThis : {};
@@ -84,7 +86,7 @@ export function createCounter(cfg, place, env = {}) {
   try {
     reason = silentReason(cfg, { nav, win, loc, storage });
     let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
-    ctx = { id: random().toString(36).slice(2, 10) + random().toString(36).slice(2, 6), host: productKey(cfg), site: productHost(cfg), base: productBase(cfg), referrer: doc.referrer || "",
+    ctx = { id: env.id || random().toString(36).slice(2, 10) + random().toString(36).slice(2, 6), host: productKey(cfg), site: productHost(cfg), base: productBase(cfg), referrer: doc.referrer || "",
       search: loc.search || "", width: Number(win.innerWidth) || 0, tz, lang: nav.language || "" };
   } catch { reason = "off"; }
   // fetch, not sendBeacon: the app page sets no-referrer, and a beacon would then carry Origin "null", which the tracker
@@ -100,6 +102,7 @@ export function createCounter(cfg, place, env = {}) {
   return {
     sent,
     get on() { return !reason; },
+    get id() { return ctx?.id || ""; },
     get reason() { return reason; },
     view() { if (!viewed) { viewed = true; fire("view"); } },
     added() { if (!picked) { picked = true; fire("pick"); } },

@@ -1,0 +1,21 @@
+{
+  "name": "Folderstamp",
+  "short_name": "Folderstamp",
+  "description": "Put your name on every photo in the folder. Works offline, nothing is uploaded.",
+  "id": "app/",
+  "start_url": "app/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f6",
+  "theme_color": "#f5f5f6",
+  "categories": ["photo", "utilities"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/512-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": { "action": "app/", "method": "POST", "enctype": "multipart/form-data", "params": { "files": [{ "name": "photos", "accept": ["image/*"] }] } },
+  "file_handlers": [{ "action": "app/", "accept": { "image/jpeg": [".jpg", ".jpeg"], "image/png": [".png"], "image/webp": [".webp"], "image/heic": [".heic", ".heif"] } }],
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] }
+}

@@ -1,0 +1,22 @@
+# Folderstamp
+
+> Type your name once and it lands on every photo in the folder, placed where it reads best. Free, no photo limit, no sign-up, and nothing is uploaded. Made by SKILLMERC.
+
+Folderstamp is a web app that works on whole folders of photos inside the browser: a name or logo on every photo, proofs, borders, new sizes, HEIC to JPG, and copies without location, date and camera details. It opens JPG, PNG, WebP and, where the browser can, iPhone HEIC. It saves to a folder, one ZIP or a phone's share sheet, and it works with the internet off. Free has no photo limit, no account and no mark of ours. Pro is USD 39, paid once: Several sizes in one save, file name patterns and a saved mark for each client or shop.
+
+## Pages
+
+- [Watermark photos in bulk, free and private](https://folderstamp.skillmerc.com/): Type your name once and it lands on every photo in the folder, placed where it reads best. Free, no photo limit, no sign-up, and nothing is uploaded.
+- [Add your logo to photos in bulk, free](https://folderstamp.skillmerc.com/add-logo-to-photos/): Put your logo on a whole folder of photos at once. A white box around the logo is taken off for you. Free, no sign-up, nothing uploaded.
+- [Proof watermark for client galleries, free](https://folderstamp.skillmerc.com/proof-watermark/): Lay PROOF across a whole shoot before clients choose. Hundreds of photos in one go, free, no sign-up, and the shoot never leaves your computer.
+- [Add a white border and camera settings to photos](https://folderstamp.skillmerc.com/add-border-to-photos/): A clean white border with your name and the camera, focal length and exposure under each photo. Whole sets at once, free, no sign-up, nothing uploaded.
+- [Bulk image resizer: resize a whole folder, free](https://folderstamp.skillmerc.com/bulk-image-resizer/): Resize hundreds of photos at once, by long side or to an exact square, portrait or story. Free, no sign-up, and nothing is uploaded.
+- [HEIC to JPG in bulk, free, without uploading](https://folderstamp.skillmerc.com/heic-to-jpg/): Turn a folder of iPhone HEIC photos into JPG on your own device. Free, no limit, no sign-up. The location is removed and nothing is uploaded.
+- [Remove location and metadata from photos, free](https://folderstamp.skillmerc.com/remove-photo-metadata/): Clean a whole folder of photos before you share it: location, camera serial numbers and dates removed. Free, on your own device, nothing uploaded.
+- [Put a signature on your photos, free](https://folderstamp.skillmerc.com/signature-on-photos/): Type your name, see it as a signature on every photo, and save the whole set. Or use your own signature as a picture. Free, nothing uploaded.
+
+## More
+
+- [First steps](https://folderstamp.skillmerc.com/help/first-steps/)
+- [Privacy](https://skillmerc.com/privacy/folderstamp/)
+- [Support](https://skillmerc.com/support/)

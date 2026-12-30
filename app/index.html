@@ -1,35 +1,91 @@
 <!doctype html>
-<html lang="en" class="sk-root sk-accent-ocean" data-theme="dark">
+<html lang="en" class="sk-root" data-page="app">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; script-src 'self'; img-src 'self' blob: data:; connect-src https://api.freemius.com https://api.skillmerc.com">
-<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; connect-src https://api.freemius.com https://api.skillmerc.com">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Folderstamp</title>
-<meta name="description" content="Your logo on every photo in a folder, no upload. For online sellers and photographers. Watermark and resize free. Pro adds shop sizes and renaming.">
+<meta name="description" content="Type your name once and it lands on every photo in the folder, placed where it reads best. Free, no photo limit, no sign-up, and nothing is uploaded.">
+<meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://folderstamp.skillmerc.com/">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/180.png">
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#f5f5f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121215" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Folderstamp">
+<meta property="og:description" content="Type your name once and it lands on every photo in the folder, placed where it reads best. Free, no photo limit, no sign-up, and nothing is uploaded.">
+<meta property="og:url" content="https://folderstamp.skillmerc.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Folderstamp">
+<meta property="og:image" content="https://folderstamp.skillmerc.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Folderstamp: Put your name on every photo.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://folderstamp.skillmerc.com/og.jpg">
+<meta name="twitter:image:alt" content="Folderstamp: Put your name on every photo.">
+<link rel="preload" href="../vendor/kit/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../vendor/kit/tokens.css">
 <link rel="stylesheet" href="../vendor/kit/kit.css">
-<link rel="stylesheet" href="app.css">
-<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="../app/app.css">
+<link rel="preload" href="../app/fonts/signature-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../app/shop-photos/striped-mug.webp" as="image" type="image/webp" media="(min-width: 721px)" fetchpriority="high">
+<link rel="preload" href="../app/shop-photos/s/striped-mug.webp" as="image" type="image/webp" media="(max-width: 720px)" fetchpriority="high">
+<link rel="preload" href="../app/shop-photos/pink-flowers-vase.webp" as="image" type="image/webp" media="(min-width: 721px)" fetchpriority="high">
+<link rel="preload" href="../app/shop-photos/s/pink-flowers-vase.webp" as="image" type="image/webp" media="(max-width: 720px)" fetchpriority="high">
+<link rel="preload" href="../app/shop-photos/leather-bag.webp" as="image" type="image/webp" media="(min-width: 721px)" fetchpriority="high">
+<link rel="preload" href="../app/shop-photos/s/leather-bag.webp" as="image" type="image/webp" media="(max-width: 720px)" fetchpriority="high">
+<link rel="preload" href="../app/shop-photos/handmade-soap.webp" as="image" type="image/webp" media="(min-width: 721px)" fetchpriority="high">
+<link rel="preload" href="../app/shop-photos/s/handmade-soap.webp" as="image" type="image/webp" media="(max-width: 720px)" fetchpriority="high">
+<link rel="modulepreload" href="../app/licence.js">
+<link rel="modulepreload" href="../app/strings.js">
+<link rel="modulepreload" href="../app/config.js">
+<link rel="modulepreload" href="../app/gate.js">
+<link rel="modulepreload" href="../app/studio/studio.js">
+<link rel="modulepreload" href="../app/studio/ui.js">
+<link rel="modulepreload" href="../app/studio/wall.js">
+<link rel="modulepreload" href="../app/engine/rows.js">
+<link rel="modulepreload" href="../app/studio/viewer.js">
+<link rel="modulepreload" href="../app/engine/mark.js">
+<link rel="modulepreload" href="../app/studio/panel.js">
+<link rel="modulepreload" href="../app/engine/sizes.js">
+<link rel="modulepreload" href="../app/engine/names.js">
+<link rel="modulepreload" href="../app/engine/naming.js">
+<link rel="modulepreload" href="../app/studio/intake.js">
+<link rel="modulepreload" href="../app/studio/save.js">
+<link rel="modulepreload" href="../app/engine/zip.js">
+<link rel="modulepreload" href="../app/engine/compose.js">
+<link rel="modulepreload" href="../app/engine/calm.js">
+<link rel="modulepreload" href="../app/engine/head.js">
+<link rel="modulepreload" href="../app/engine/work.js">
+<link rel="modulepreload" href="../app/engine/metadata.js">
+<link rel="modulepreload" href="../app/engine/owner.js">
+<link rel="modulepreload" href="../app/engine/heic.js">
+<link rel="modulepreload" href="../app/engine/pool.js">
+<link rel="modulepreload" href="../app/engine/logo.js">
+<link rel="modulepreload" href="../app/samples.js">
+<link rel="modulepreload" href="../app/studio/below.js">
+<link rel="modulepreload" href="../app/licence-view.js">
+<link rel="modulepreload" href="../app/account.js">
+<link rel="modulepreload" href="../app/route.js">
+<link rel="modulepreload" href="../app/count.js">
+<link rel="modulepreload" href="../app/review-ask.js">
+<script type="module" src="../app/app.js"></script>
 </head>
 <body>
-<div class="sk-app">
-  <header class="sk-app-header as-header">
-    <a class="as-brand" href="https://folderstamp.skillmerc.com/" target="_blank" rel="noopener">Folderstamp</a>
-    <!-- The what / who / price strip (AppSumo 3 Dec 2026: "no page that explains what it does, who it's for, or what it
-         costs"): even someone who lands in the app reads all three and has one click to the landing page. -->
-    <a class="as-strip" id="strip" href="https://folderstamp.skillmerc.com/" target="_blank" rel="noopener" title="About Folderstamp: opens the product page in a new tab"><span class="as-strip__what">Your logo on every photo in the folder. Your photos never leave your computer.</span><span class="as-strip__who">For online sellers and photographers. Watermark and resize free. Pro adds shop sizes and renaming</span><span class="as-strip__price">Free, Pro USD 39 once</span></a>
-    <span class="as-end"><span class="sk-pill sk-pill--free" id="plan-pill">Free</span><button class="sk-btn sk-btn--sm" type="button" id="open-signin" hidden>Sign in</button><button class="sk-btn sk-btn--sm" type="button" id="open-pro">Pro and license</button></span>
-  </header>
-  <main class="sk-app__main as-main">
-    <!-- First paint (task 3007): the drop card as plain HTML, inert, so the tool area is never empty while the code loads.
-         src/app/tool.js swaps in the real one at the same spot and size; test/first-paint.test.mjs holds the words to strings.js. -->
-    <section id="tool" aria-label="Folderstamp" aria-busy="true"><div class="mw mw-first" inert><div class="mw-main"><div class="mw-drop"><div class="mw-drop__mark" aria-hidden="true"></div><h2 class="mw-drop__title">Drop your photos here</h2><p class="mw-drop__body">Or a whole folder. JPG, PNG and WebP. They never leave this device.</p><div class="mw-drop__btns"><button class="sk-btn sk-btn--primary" type="button">Choose photos</button><button class="sk-btn" type="button">Choose a folder</button></div><div class="mw-drop__alt"><span class="sk-muted">No photos to hand?</span><button class="sk-btn mw-drop__try" type="button">Try it on 8 shop photos</button></div></div></div><aside class="mw-side"><section class="sk-card mw-panel"><h2 class="mw-panel__title">Your mark</h2><p class="sk-hint mw-note mw-first__wait">Getting the editor ready...</p></section></aside></div></section>
-    <section id="pro" hidden></section>
-  </main>
-  <footer class="as-foot"><span class="sk-made"><svg class="sk-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#050506"/><circle cx="14" cy="18" r="10.2" fill="#fff"/><circle cx="23.4" cy="9.2" r="6.2" fill="#050506"/><circle cx="23.4" cy="9.2" r="4.5" fill="#ff5a36"/></svg>Made by SKILLMERC</span><span class="as-foot__note">Visits are counted without cookies. Your photos never leave your computer.</span><a href="https://skillmerc.com/privacy/folderstamp/" target="_blank" rel="noopener">Privacy</a><a href="mailto:hello@skillmerc.com">hello@skillmerc.com</a><a href="https://folderstamp.skillmerc.com/" target="_blank" rel="noopener">About Folderstamp</a></footer>
-</div>
+<header class="top">
+  <a class="brand" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b-paper" x="0.5" y="3" width="23" height="18.5" rx="5"/><rect class="b-mark" x="11" y="14.6" width="9" height="3.6" rx="1.8"/></svg>Folderstamp</a>
+  <nav class="top__end" aria-label="Folderstamp"><button class="btn btn--quiet" type="button" id="install" hidden>Install</button><a class="btn btn--quiet" id="to-pro" href="../#get-pro">Pro</a><button class="btn btn--quiet" type="button" id="open-signin">Sign in</button></nav>
+</header>
+<main>
+  <section class="hero"><h1>Put <span class="hero__name is-empty" id="hero-name">your name</span> on every photo.</h1><p>White where it is dark, black where it is light, in a calm spot on each. A free watermark tool, and nothing is uploaded.</p></section>
+  <section class="studio" id="tool" aria-label="Folderstamp" data-start="{}"></section>
+  <section class="probox" id="pro" hidden></section>
+  <noscript><p class="hero">Folderstamp works inside your browser and needs JavaScript turned on.</p></noscript>
+
+</main>
+<footer class="foot"><a class="foot__made" href="https://skillmerc.com/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#050506"/><circle cx="14" cy="18" r="10.2" fill="#fff"/><circle cx="23.4" cy="9.2" r="6.2" fill="#050506"/><circle cx="23.4" cy="9.2" r="4.5" fill="#ff5a36"/></svg>Made by SKILLMERC</a><a href="https://skillmerc.com/privacy/folderstamp/">Privacy</a><a href="https://skillmerc.com/terms/">Terms</a><a href="mailto:hello@skillmerc.com">hello@skillmerc.com</a></footer>
 </body>
 </html>

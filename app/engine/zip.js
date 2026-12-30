@@ -30,16 +30,16 @@ export function createZip({ date = new Date() } = {}) {
   return {
     get size() { return offset; },
     get count() { return central.length; },
-    /** Add one file. bytes is a Uint8Array. */
-    add(name, bytes) {
+    /** Add one file. bytes is a Uint8Array; part is what the ZIP keeps (a Blob of the same bytes lets the browser hold it on disk). */
+    add(name, bytes, part = bytes, sum = crc32(bytes)) {
       if (central.length >= ZIP_MAX_ENTRIES) throw new Error("too many files for one ZIP");
       if (offset + bytes.length + 1024 > ZIP_MAX_BYTES) throw new Error("the ZIP would pass 4 GB");
-      const nameBytes = enc.encode(name), crc = crc32(bytes);
+      const nameBytes = enc.encode(name), crc = sum;
       const h = new DataView(new ArrayBuffer(30));
       h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
       h.setUint16(10, time, true); h.setUint16(12, day, true); h.setUint32(14, crc, true);
       h.setUint32(18, bytes.length, true); h.setUint32(22, bytes.length, true); h.setUint16(26, nameBytes.length, true); h.setUint16(28, 0, true);
-      parts.push(new Uint8Array(h.buffer), nameBytes, bytes);
+      parts.push(new Uint8Array(h.buffer), nameBytes, part);
       central.push({ nameBytes, crc, size: bytes.length, offset });
       offset += 30 + nameBytes.length + bytes.length;
     },

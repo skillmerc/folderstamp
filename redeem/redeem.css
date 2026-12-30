@@ -1,7 +1,7 @@
-.rd-main { max-width: 640px; padding-top: 24px; padding-bottom: 40px; }
+.lp-top, .rd-main { max-width: 640px; } .rd-main { padding-top: 24px; padding-bottom: 40px; } .rd-form { text-wrap: pretty; }
 .rd-h1 { margin: 0 0 12px; font-size: clamp(26px, 4vw, 34px); letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
 .rd-lede { margin: 0 0 20px; color: var(--sk-text-muted); line-height: 1.5; }
-.rd-form { display: flex; flex-direction: column; gap: 16px; max-width: 460px; margin: 0 0 32px; padding: 24px; box-sizing: border-box; }
+.rd-form { display: flex; flex-direction: column; gap: 16px; margin: 0 0 32px; padding: 24px; box-sizing: border-box; }
 .rd-code { text-transform: uppercase; }
 .rd-actions { margin: 4px 0 0; }
 .rd-form .sk-hint[data-error] { color: var(--sk-danger); }

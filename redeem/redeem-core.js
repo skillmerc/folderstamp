@@ -6,7 +6,7 @@
 // below that is not in SHOW), the page sends the buyer to the Freemius checkout with the code applied, as before.
 // The page sends the code, the email, the optional name and the empty honeypot to api.skillmerc.com, and nothing else.
 export const REDEEM_API = "https://api.skillmerc.com/api/redeem";
-export const TIMEOUT_MS = 80000; // longer than the service's worst case (five Freemius calls of up to 15 s each), so the page never leaves for the checkout while a key may still be made; most answers take 2 s
+export const TIMEOUT_MS = 80000; // longer than the service's worst case (five Freemius calls of up to 15 s each), so the page never leaves while a key may still be made
 export const CODE_RE = /^[A-Z0-9_-]{6,40}$/;
 // Answers the buyer must read here, not at the checkout: the code was already redeemed (its key went to that email),
 // it is being redeemed right now, a key may exist already ("do not try again"), the email is wrong, or too many tries.

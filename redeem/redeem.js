@@ -66,6 +66,6 @@ async function done(key, account) {
   const a = await browserLicence().activate(key);
   if (a.ok) { pro.textContent = `Pro is on in this browser. Open ${name} and every Pro feature is there.`; return; }
   pro.setAttribute("data-error", "1");
-  pro.textContent = `${a.message.title} Your key is safe above: open ${name}, press "Pro and license", paste it and press Activate.`;
+  pro.textContent = `${a.message.title} Your key is safe above: open ${name}, press "Pro", paste it and press Activate.`;
   open.textContent = `Open ${name}`;
 }

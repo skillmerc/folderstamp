@@ -1,6 +1,7 @@
-// The "Pro and license" screen, lifted from Rowrecipe (src/licence-view.js, task 1223): the plan, what Free and Pro
-// do, Get Pro (a link to the landing page, the Pro price from app.config.js beside it), the key box and Activate, the status, "Free this
-// browser", what is sent and to whom, the version. Kit components only. Words: strings.js (licView.*, lic.*).
+// The Pro screen, lifted from Rowrecipe (src/licence-view.js, task 1223) and set in Folderstamp 2's own look. On Free: what
+// Pro adds, its price and Get Pro (the checkout, in a new tab, so the photos stay open), then the key box, then sign-in.
+// Pressed "Sign in"? Then sign-in is on top. On Pro: who is signed in, the state of the key and "Free this browser".
+// Last: what is sent and to whom, and the version. Words: strings.js (licView.*, lic.*).
 import { t } from "./strings.js";
 import APP from "./config.js";
 import { getProUrl } from "./gate.js";
@@ -18,21 +19,22 @@ export function renderLicence(box, licence, { onChange, onBack, message = null, 
   box.textContent = "";
   const st = licence.status();
   const redraw = (m, f = null) => renderLicence(box, licence, { onChange, onBack, message: m, focusId: f });
-  const title = el("h1", "as-h1", t("licView.title")); title.tabIndex = -1;
+  const title = el("h1", "as-h1", st.pro ? t("nav.proOn") : t("licView.title")); title.tabIndex = -1;
   box.append(el("div", "as-bar", [title, button(t("licView.back"), "", onBack)]));
   if (message) {
     const n = el("div", `sk-notice sk-notice--${message.kind}`, [noticeIcon(message.kind), el("p", "sk-notice__title", message.title), message.body ? el("p", "sk-notice__body", message.body) : null]);
     n.setAttribute("role", message.kind === "error" ? "alert" : "status");
     box.append(n);
   }
-  // Task 3031: the SKILLMERC account card first (sign in, or who is signed in). Only with accounts: true in app.config.js.
-  // Pro from a pasted key shows no card.
-  if (ACCOUNT && (!st.pro || ACCOUNT.status())) box.append(accountCard(box, onChange, redraw));
+  // Task 3031: the SKILLMERC account card (sign in, or who is signed in). Only with accounts: true in app.config.js.
+  // Pro from a pasted key shows no card. It leads when someone came to sign in or is signed in; else it follows the offer.
+  const account = ACCOUNT && (!st.pro || ACCOUNT.status()) ? accountCard(box, onChange, redraw) : null, accountFirst = st.pro || /^acct-/.test(focusId || "");
+  if (account && accountFirst) box.append(account);
   const card = el("section", "sk-card as-card");
-  card.append(el("div", "sk-card__head", [el("h2", "sk-card__label", t("licView.plan")), el("span", `sk-pill sk-pill--${st.pro ? "pro" : "free"}`, st.label)]));
-  card.append(el("p", "", st.detail));
+  if (st.pro || st.detail !== t("lic.detail.free")) card.append(el("p", "", st.detail));
   if (st.pro && st.seats) card.append(el("p", "sk-muted", t("licView.seats", st.seats)));
-  card.append(el("ul", "as-compare", t("licView.compare").split("\n").map((line) => el("li", "sk-muted", line))));
+  if (!st.pro) card.append(el("h2", "as-h2", t("gate.title")));
+  card.append(el("ul", "as-gains", t("licView.gains").split("\n").map((line) => el("li", "", line))));
   if (st.pro) {
     const check = button(t("licView.check"), "", async () => {
       busy(check, t("licView.checking"));
@@ -49,29 +51,30 @@ export function renderLicence(box, licence, { onChange, onBack, message = null, 
     card.append(el("div", "as-row", [free, check]), el("p", "sk-muted", t("licView.freeHint")));
   } else {
     card.append(el("div", "as-row", [getProLink(), el("span", "sk-muted as-price", t("licView.price"))])); // Free only: Pro buyers and store frames never see it
+    card.append(el("p", "sk-muted", t("licView.fine")));
     const input = el("input", "sk-input"); input.id = "licence-key"; input.type = "text"; input.autocomplete = "off"; input.spellcheck = false;
     input.placeholder = t("licView.keyPlaceholder");
-    const label = el("label", "sk-label", t("licView.keyLabel")); label.htmlFor = input.id;
+    const label = el("label", "sk-sr", t("licView.keyLabel")); label.htmlFor = input.id;
     const go = button(t("licView.activate"), "", async () => {
       busy(go, t("licView.activating"));
       const r = await licence.activate(input.value);
       input.value = ""; // the key is never left on screen; only its last 4 characters are shown once active
       onChange?.();
-      redraw({ kind: r.ok ? "success" : "error", ...r.message });
+      redraw({ kind: r.ok ? "success" : "error", ...r.message }, r.ok ? null : "licence-key");
     });
     const form = el("form", "sk-field", [label, el("div", "as-row as-row--fill", [input, go])]);
     form.addEventListener("submit", (e) => { e.preventDefault(); go.click(); });
     card.append(el("h3", "as-h3", t("licView.haveKey")), form);
   }
   box.append(card);
-  box.append(el("section", "sk-card as-card", [
-    el("div", "sk-card__head", [el("h2", "sk-card__label", t("licView.sentTitle"))]),
+  if (account && !accountFirst) box.append(account);
+  box.append(el("section", "as-small", [
+    el("h2", "as-h3", t("licView.sentTitle")),
     el("p", "", t("licView.privacy")),
-    el("p", "sk-muted", t("licView.honour")),
-    el("p", "sk-muted", t("licView.seller")),
-    el("p", "sk-muted", t("licView.version", { version: APP.version })),
+    el("p", "", `${t("licView.seller")} ${t("licView.version", { version: APP.version })}.`),
   ]));
   const want = focusId && box.querySelector?.(`#${focusId}`);
+  if (want && message?.kind === "error") want.closest("form").before(box.querySelector(".sk-notice"));
   (want || title).focus?.();
 }
 
@@ -113,9 +116,9 @@ function outLink(cls, text, url) { const a = el("a", cls, text); a.href = url; a
 function accountCard(box, onChange, redraw) {
   const who = ACCOUNT.status();
   const card = el("section", "sk-card as-card as-account");
-  const head = el("h2", "sk-card__label", who ? t("acct.openSigned") : t("acct.title")); head.id = "acct-title";
+  const head = el("h2", "as-h2", who ? t("acct.openSigned") : t("acct.title")); head.id = "acct-title";
   card.setAttribute("aria-labelledby", "acct-title");
-  card.append(el("div", "sk-card__head", [head]));
+  card.append(head);
   if (who) {
     card.append(el("p", "as-account__who", t("acct.signedInAs", { who: who.name ? `${who.name} (${who.email})` : who.email })));
     const out = button(t("acct.signOut"), "", async () => {
@@ -133,7 +136,7 @@ function accountCard(box, onChange, redraw) {
     const email = field("acct-email", t("acct.email"), "email", "email", 254);
     email.input.value = typedEmail || ACCOUNT.lastEmail();
     const pw = field("acct-password", t("acct.password"), "password", "current-password", 128);
-    const go = el("button", "sk-btn sk-btn--primary", t("acct.submit")); go.type = "submit"; go.id = "acct-submit";
+    const go = el("button", "sk-btn", t("acct.submit")); go.type = "submit"; go.id = "acct-submit";
     const forgot = outLink("as-account__link", t("acct.forgot"), RESET_URL); forgot.id = "acct-forgot"; forgot.setAttribute("aria-describedby", "acct-forgot-hint");
     const form = el("form", "as-account__form", [email.box, pw.box, el("div", "as-row as-account__actions", [go, forgot])]);
     form.setAttribute("novalidate", "");

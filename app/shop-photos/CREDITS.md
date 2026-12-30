@@ -1,6 +1,6 @@
 # Photo credits
 
-The eight photos in this folder are the ones behind "Try it on 8 shop photos". Every one is in the public domain (CC0 1.0), taken from Wikimedia Commons. Changes: resized to 1200 px on the long edge, saved again as JPG, camera data removed. Nothing else. The 1600 px copies are in ci/real-photos/.
+The eight photos on the front page, and the ones used until you add your own. Every one is in the public domain (CC0 1.0), taken from Wikimedia Commons. Changes: resized and saved again without camera data: 1600 px on the long edge in large/ (JPG), and from those 840 px here and 560 px for phones in s/ (WebP). The camera settings shown under them are the ones each photo's Commons page records. Nothing else.
 
 | File | Commons title | Licence | Source |
 |---|---|---|---|
