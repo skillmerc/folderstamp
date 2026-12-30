@@ -1,4 +1,4 @@
-// The studio's few helpers: make an element, draw an icon, move things gently.
+// Helpers: make an element, draw an icon, move things gently.
 
 /** h("button.x.y", { onclick, "aria-label": "..." }, "text", child) */
 export function h(tag, props, ...kids) {
@@ -20,10 +20,13 @@ export function icon(name, size = 20) {
 }
 
 export const calmMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-/** Change the page and let the browser glide between the two states where it can. */
+/** Change the page, gliding between the two states where the browser can. */
+let slow = false;
 export function glide(change) {
-  if (!document.startViewTransition || calmMotion() || document.hidden) { change(); return Promise.resolve(); }
-  const t = document.startViewTransition(change); t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); return t.finished.catch(() => {});
+  if (slow || !document.startViewTransition || calmMotion() || document.hidden) { change(); return Promise.resolve(); }
+  const at = performance.now(), t = document.startViewTransition(() => { slow = performance.now() - at > 200; return change(); }); t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {}); return t.finished.catch(() => {});
 }
+/** Focus, and the page stays put. */
+export const into = (e) => e?.focus({ preventScroll: true });
 export const isPhone = () => matchMedia("(max-width: 720px)").matches;
 export const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };

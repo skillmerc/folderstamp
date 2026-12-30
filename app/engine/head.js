@@ -5,9 +5,9 @@
 export const HEAD_BYTES = 262144;
 const ascii = (b, o, n) => { let s = ""; for (let i = 0; i < n && o + i < b.length; i++) s += String.fromCharCode(b[o + i]); return s; };
 
-/** Read a TIFF block (the inside of EXIF). Returns { orientation, thumb: [from, to] or null, camera, gps, date }. Never throws. */
+/** Read a TIFF block (the inside of EXIF). Returns { orientation, thumb: [from, to] or null, camera, gps, geo: [lat, lon] or null, date }. Never throws. */
 export function readTiff(b, at, end) {
-  const out = { orientation: 1, thumb: null, camera: {}, gps: false, date: "" };
+  const out = { orientation: 1, thumb: null, camera: {}, gps: false, geo: null, date: "" };
   try {
     const le = b[at] === 0x49, v = new DataView(b.buffer, b.byteOffset + at, end - at);
     const u16 = (o) => v.getUint16(o, le), u32 = (o) => v.getUint32(o, le);
@@ -19,7 +19,9 @@ export function readTiff(b, at, end) {
     const c = out.camera; c.make = str(main.m.get(0x010f)); c.model = str(main.m.get(0x0110));
     const ex = main.m.get(0x8769);
     if (ex) { const e = dir(u32(ex.at)).m; c.shutter = num(e.get(0x829a)); c.f = num(e.get(0x829d)); c.iso = num(e.get(0x8827)); c.focal = num(e.get(0xa405)) || num(e.get(0x920a)); out.date = str(e.get(0x9003)); }
-    const gp = main.m.get(0x8825); if (gp) { const g = dir(u32(gp.at)).m; out.gps = g.has(0x0002) && g.has(0x0004); }
+    const gp = main.m.get(0x8825); if (gp) { const g = dir(u32(gp.at)).m;
+      const deg = (e, r, minus) => { const o = u32(e.at), q = (i) => u32(o + i * 8) / (u32(o + i * 8 + 4) || 1), x = q(0) + q(1) / 60 + q(2) / 3600; return r && b[at + r.at] === minus ? -x : x; };
+      try { const lat = deg(g.get(2), g.get(1), 0x53), lon = deg(g.get(4), g.get(3), 0x57); if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon)) { out.geo = [lat, lon]; out.gps = true; } } catch { /* no place that can be read */ } }
     if (main.next) { const t = dir(main.next).m, o = num(t.get(0x0201)), n = num(t.get(0x0202)); if (o && n && at + o + n <= end && b[at + o] === 0xff && b[at + o + 1] === 0xd8) out.thumb = [at + o, at + o + n]; }
   } catch { /* a broken block: what was read stands */ }
   return out;

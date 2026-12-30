@@ -136,7 +136,7 @@ const isLight = (hex) => { const n = parseInt(hex.slice(1), 16); return 0.2126 *
 /** Is there anything to stamp? */
 export const hasMark = (mark, logo) => !!(mark.text.trim() || logo);
 
-/** The words at a given height, or null: { width, up, down, px } (up and down are fixed per font, so typing never makes the mark jump). */
+/** The words at a given height, or null: { width, up, down, px } (up and down are fixed per font: typing never makes the mark jump). */
 function measure(ctx, mark, height) {
   const s = words(mark); if (!s) return null;
   const f = fontOf(mark.font), px = height * f.scale;

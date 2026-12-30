@@ -4,7 +4,7 @@
 const far = (px, i, c) => Math.hypot(px[i] - c[0], px[i + 1] - c[1], px[i + 2] - c[2]);
 const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
 
-/** Change px in place where a background is lifted. Returns { x, y, w, h (the trimmed box), mono, grey, lifted } or null for an empty picture. */
+/** Changes px where a background is lifted. Returns { x, y, w, h (the trimmed box), mono, grey, lifted }, null for an empty picture. */
 export function readLogo(px, w, h) {
   const n = w * h; let clear = 0, lifted = false; for (let i = 3; i < px.length; i += 4) if (px[i] < 128) clear++;
   if (clear < n * 0.004) {

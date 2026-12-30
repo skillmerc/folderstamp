@@ -13,7 +13,7 @@ export const STRINGS = {
   "undo": "Undo", "close": "Close",
 
   // the wall
-  "crowd.one": "1 photo", "crowd.count": "{n} photos", "crowd.add": "Add more", "crowd.over": "Start over", "crowd.gpsOne": "1 of them says where it was taken", "crowd.gps": "{n} of them say where they were taken",
+  "crowd.one": "1 photo", "crowd.count": "{n} photos", "crowd.add": "Add more", "crowd.over": "Start over", "crowd.gpsOne": "1 of them says where it was taken", "crowd.gps": "{n} of them say where they were taken", "crowd.towns": ": {towns}", "crowd.townsMore": ": {towns} and {n} more",
   "wall.label": "Your photos", "wall.open": "Open {name}", "wall.out": "Leave out {name}", "wall.outShort": "Leave out",
   "tile.heic": "HEIC: this browser cannot open it", "tile.bad": "Could not be opened, so it is left out",
 
@@ -21,7 +21,7 @@ export const STRINGS = {
   "dock.label": "Your mark", "dock.name": "Type your name", "dock.nameToo": "Add words too", "dock.orName": "Or your name", "dock.nameLabel": "The name to put on your photos",
   "dock.copy": "Copyright sign in front of the name", "dock.folder": "Folder",
   "lead.name": "Add a name", "lead.nameShort": "Name", "lead.size": "New size", "lead.type": "File type", "lead.save": "Save as {type}", "lead.keep": "Keep the file type", "lead.clean": "Removes location, date and camera", "lead.cleanShort": "Removes location and date",
-  "chip.kept": "{from}, kept", "chip.to": "{from} to {to}", "chip.place": "location", "chip.date": "date", "chip.out": "{what}, removed",
+  "chip.kept": "{from}, kept", "chip.to": "{from} to {to}", "chip.place": "location", "chip.near": "near {town}", "chip.far": "{km} km from {town}", "chip.date": "date", "chip.out": "{what}, removed",
   "go.choose": "Choose photos", "go.save.one": "Save 1 photo", "go.save": "Save {n} photos",
   "drop.photos": "Drop your photos", "drop.logo": "Drop your logo",
 
@@ -42,7 +42,7 @@ export const STRINGS = {
   "save.at": "{done} of {n}", "save.stop": "Stop saving", "save.photos": "Share or save", "save.broken": "The photos could not be written. The disk may be full, or the folder has moved.",
   "ask.name": "Type your name first, or save them without a mark.", "ask.logo": "Add your logo first, or save them without a mark.", "ask.plain": "Save without",
   "done.one": "1 photo saved", "done.n": "{n} photos saved", "done.folder": "in {name}.", "done.zip": "as one ZIP in Downloads.", "done.file": "in your Downloads.",
-  "done.clean": "Location, date and camera removed.", "done.next": "Next set", "done.send": "Share this mark", "done.tell": "Tell a friend", "done.none": "None of these could be saved. Try fewer photos at once.",
+  "done.clean": "Location, date and camera removed.", "done.next": "Next set", "done.send": "Share this mark", "done.tell": "Tell a friend", "done.friend": "Show a friend", "done.none": "None of these could be saved. Try fewer photos at once.",
   "done.missOne": "{name} could not be saved.", "done.miss": "{n} could not be saved.", "done.cut": "{n} were too large for this device and are saved a little smaller.", "done.cutOne": "1 was too large for this device and is saved a little smaller.",
   "done.stop": "Stopped. Nothing was saved.", "done.stopFolder": "Stopped. What was finished is in {name}.",
   "share.ready.one": "1 photo is ready.", "share.ready": "{n} photos are ready.", "share.zip": "Save a ZIP", "share.each": "Save to this device",
@@ -50,6 +50,8 @@ export const STRINGS = {
 
   // passed on: this page, or a mark as a link
   "tell.text": "{job} Free, and nothing is uploaded.", "tell.copied": "Link copied. Thank you for passing it on.",
+  "friend.ask": "Type their name. They open the link and see it on every photo.", "friend.name": "Their name", "friend.copy": "Copy link", "friend.send": "Send link", "friend.text": "Look, your name on every photo:",
+  "friend.copied": "Link copied. Send it to {name}.", "friend.hello": "A friend typed your name. Add your photos and it goes on all of them. Free, and nothing is uploaded.",
   "send.text": "Our photo mark, {mark}. Open it and drop your photos in.", "send.copied": "Link copied. Anyone who opens it gets this mark, ready for their photos.",
   "send.copiedLogo": "Link copied. It carries the words and the look. Your logo stays on this device.", "linked": "This link came with a mark: {mark}. Add your photos and it goes on all of them.",
 
@@ -59,7 +61,7 @@ export const STRINGS = {
   "view.own": "This photo has its own spot.", "view.reset": "Put it back",
 
   // adjust: the mark
-  "adj.title": "Adjust", "adj.mark": "Mark", "adj.files": "Files", "adj.look": "Look", "adj.size": "Size", "adj.strength": "Strength", "adj.font": "Letters", "adj.ink": "Ink", "adj.ownColour": "Your own colour", "adj.place": "Place",
+  "adj.team": "Team", "adj.title": "Adjust", "adj.mark": "Mark", "adj.files": "Files", "adj.look": "Look", "adj.size": "Size", "adj.strength": "Strength", "adj.font": "Letters", "adj.ink": "Ink", "adj.ownColour": "Your own colour", "adj.place": "Place",
   "adj.camera": "Camera settings", "adj.cameraSay": "Read from each photo. Where there are none, only your name shows.",
   "look.corner": "Corner", "look.across": "Across", "look.repeat": "Repeat", "look.frame": "Border",
   "font.clean": "Clean", "font.classic": "Classic", "font.signature": "Signature", "font.poster": "Poster", "font.round": "Round", "font.typed": "Typed",
@@ -116,7 +118,7 @@ export const STRINGS = {
   "licView.price": "Plus VAT where it applies",
   "licView.haveKey": "Already have a license key?",
   "licView.keyLabel": "License key",
-  "licView.keyPlaceholder": "Paste your license key (sk_...)",
+  "licView.keyPlaceholder": "Starts with sk_",
   "licView.activate": "Activate",
   "licView.activating": "Activating",
   "licView.seats": "This key is active on {used} of {of} browsers.",
@@ -140,7 +142,7 @@ export const STRINGS = {
   "acct.submit": "Sign in",
   "acct.submitting": "Signing in",
   "acct.forgot": "Forgot password?",
-  "acct.forgotHint": "Opens skillmerc.com in a new tab. First time here? Press it too, and we email you a link to set a password.",
+  "acct.forgotHint": "No password yet? Press \"Forgot password?\". It opens skillmerc.com in a new tab, and we email you a link to set a password.",
   "acct.freeNote": "Nothing is sent until you press Sign in.",
   "acct.signedInAs": "Signed in as {who}.",
   "acct.signOut": "Sign out",

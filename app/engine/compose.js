@@ -38,7 +38,7 @@ export function compose(photo, mark, out, m) {
   return { W: f.W, H: f.H, srcW: photo.w, srcH: photo.h, draw: { ...d, dx: d.dx + f.x, dy: d.dy + f.y }, boxes, tone, strength: mark.strength[mark.look], ground, info, place, auto, area: { ...a, x: f.x + a.x, y: f.y + a.y }, clip: p.pad && !frame ? a : null };
 }
 
-/** Nothing on it, nothing around it, the same size: the picture itself can be copied instead of being saved again. q: compose()'s answer. */
+/** Nothing on it, nothing around it, the same size: the picture can be copied instead of saved again. q: compose()'s answer. */
 export const untouched = (photo, q) => !q.boxes.length && !q.info && !q.ground && q.W === photo.w && q.H === photo.h && q.draw.sw === photo.w && q.draw.sh === photo.h;
 
 /** The file type a photo is saved as: its own when it can be written, else JPG. */

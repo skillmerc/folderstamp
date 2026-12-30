@@ -15,7 +15,7 @@ export function renamePattern(pattern, { date = new Date(), start = 1 } = {}) {
 }
 export function previewNames(pattern, files, ext = "jpg", { count = 3, date } = {}) { const name = makeNamer({ rename: renamePattern(pattern, { date }) }); return Array.from(files ?? []).slice(0, count).map((f) => name(f, ext)); }
 
-/** A path for each photo, keeping its folders: next(photo, ext, sub) gives ["May", "IMG_1.jpg"]. A pattern counts across the whole batch. */
+/** A path for each photo, in its folders: next(photo, ext, sub) gives ["May", "IMG_1.jpg"]. A pattern counts across the batch. */
 export function makePaths(pattern) {
   const rename = renamePattern(pattern), rooms = new Map(), numbers = new Map();
   return (photo, ext, sub = "") => { const dirs = [sub, ...String(photo.path || "").split("/").slice(0, -1)].filter(Boolean), room = dirs.join("/"); if (!numbers.has(photo)) numbers.set(photo, numbers.size + 1);

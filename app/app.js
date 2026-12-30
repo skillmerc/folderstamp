@@ -1,11 +1,11 @@
-// Starts Folderstamp on every page: the studio, the Pro and sign-in screen (a #pro history entry, so Back returns to the
-// photos), the live pictures under the wall, installing, and working offline.
-// Network calls: the licence check, only after a key is entered (licence.js); sign-in, only when pressed (account.js); and
-// the visit counter (count.js): page opened, own photos added, a finished save. Never anything about a photo.
+// Starts every page: the studio, Pro and sign-in (#pro in the history, so Back returns to the photos), the live pictures
+// under the wall, installing, working offline. Network calls: the licence check after a key is entered (licence.js), sign-in
+// when pressed (account.js), the visit counter (count.js): page opened, own photos added, a save. Never about a photo.
 import { browserLicence } from "./licence.js";
 import { useLicence, isPro } from "./gate.js";
 import { mountStudio, markFromLink } from "./studio/studio.js";
 import { mountBelow } from "./studio/below.js";
+import { isPhone, into } from "./studio/ui.js";
 import { renderLicence, useAccount } from "./licence-view.js";
 import { browserAccount } from "./account.js";
 import { proRoute } from "./route.js";
@@ -20,13 +20,15 @@ const counter = createCounter(config, page === "home" ? "landing" : page); count
 const licence = browserLicence(); useLicence(licence);
 const account = config.accounts === true ? browserAccount(licence) : null; useAccount(account);
 const toolBox = $("tool"), proBox = $("pro"), hero = $("hero-name"), h1 = document.querySelector(".hero h1"), start = JSON.parse(toolBox.dataset.start || "{}");
-const fromLink = markFromLink(location.hash); if (fromLink) history.replaceState(null, "", location.pathname + location.search);
+const fromLink = markFromLink(location.hash), friend = !!hero && /^#for=/.test(location.hash); if (fromLink) history.replaceState(null, "", location.pathname + location.search);
+addEventListener("hashchange", () => { if (!own && markFromLink(location.hash)) location.reload(); }); // a second link in the same tab
+if (fromLink && friend) h1.nextElementSibling.textContent = t("friend.hello"); // said here and not in a note, which would lie over the names it talks about
 
 let own = false, below = null, back = null, focusNext = null;
 const counted = createCounter(config, "app", { id: counter.id }); // what happens in the tool is one series, whichever page it is on
 const fitName = () => { const w = hero?.getClientRects()[0]?.width; if (w) h1.style.setProperty("--n", (2 * w) / parseFloat(getComputedStyle(h1).fontSize)); }; document.fonts.addEventListener("loadingdone", fitName); // measured
 const studio = mountStudio(toolBox, {
-  start, isPro, fromLink, link: new URL("app/", config.landingUrl).href, page: { url: document.querySelector("link[rel=canonical]").href, says: h1.textContent }, onNeedPro: () => route.open(),
+  start, isPro, fromLink, link: new URL("app/", config.landingUrl).href, home: config.landingUrl, friend, page: { url: document.querySelector("link[rel=canonical]").href, says: h1.textContent }, onNeedPro: () => route.open(),
   onAdd: () => { counted.added(); offline(); }, onFinish: () => { counted.finish(); offerReview(toolBox, config); },
   onPhotos: (has) => { own = has; document.body.classList.toggle("has-photos", has); fitName(); away(); },
   onName(name, font) { if (hero) { const as = name.length > 22 ? name.slice(0, 21).trimEnd() + "\u2026" : name; hero.textContent = as || t("hero.name"); hero.classList.toggle("is-empty", !name); hero.style.fontFamily = name ? /"([^"]+)"/.exec(fontCss(font, 10))[0] + ", var(--font)" : ""; fitName(); } below?.update(); },
@@ -38,7 +40,7 @@ function showPro(message = null) {
   if (!toolBox.hidden) back = { el: document.activeElement, y: scrollY }; toolBox.hidden = true; proBox.hidden = false; document.body.classList.add("is-pro"); scrollTo(0, 0);
   const focusId = focusNext; focusNext = null; renderLicence(proBox, licence, { onChange: () => { paintPlan(); studio.refresh(); }, onBack: () => route.close(), message: message && { kind: "info", ...message }, focusId });
 }
-function hidePro() { proBox.hidden = true; toolBox.hidden = false; document.body.classList.remove("is-pro"); studio.refresh(); if (back) { scrollTo(0, back.y); if (back.el?.isConnected) back.el.focus({ preventScroll: true }); } back = null; }
+function hidePro() { proBox.hidden = true; toolBox.hidden = false; document.body.classList.remove("is-pro"); studio.refresh(); if (back) { scrollTo(0, back.y); if (back.el?.isConnected) into(back.el); } back = null; }
 const route = proRoute({ win: window, show: showPro, hide: hidePro });
 const openSignIn = () => { focusNext = account?.status() ? "acct-signout" : "acct-email"; route.open(); };
 $("open-signin").addEventListener("click", openSignIn);
@@ -53,6 +55,8 @@ const dock = toolBox.querySelector(".dock"); let seen = true;
 function away() { dock.classList.toggle("is-away", !own && !seen); }
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; away(); }, { rootMargin: "-120px 0px -30% 0px" }).observe(toolBox.querySelector(".wall"));
 if ($("below")) below = mountBelow($("below"), studio, { onLook: (look) => { studio.setLook(look); scrollTo({ top: 0, behavior: studio.calm() ? "auto" : "smooth" }); } });
+if (isPhone() && navigator.share && $("friend")) $("friend").querySelector("button").textContent = t("friend.send");
+$("friend")?.addEventListener("submit", (e) => { e.preventDefault(); const who = $("friend-name"); if (!studio.friend(who.value, (x) => { $("friend-say").textContent = x; })) who.focus(); });
 document.querySelectorAll("[data-choose]").forEach((b) => b.addEventListener("click", () => { scrollTo({ top: 0 }); toolBox.querySelector(".go").click(); }));
 if (window.visualViewport) { const lift = () => document.documentElement.style.setProperty("--kb", `${Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop))}px`); visualViewport.addEventListener("resize", lift); visualViewport.addEventListener("scroll", lift); }
 

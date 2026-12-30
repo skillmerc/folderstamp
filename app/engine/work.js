@@ -63,7 +63,7 @@ export async function look({ file, w = 0, h = 0 }) {
   const thumb = await toBlob(c, "image/jpeg", 0.84); free(c); free(m); return { w: full.w, h: full.h, thumb, lum, lw, lh };
 }
 
-/** The finished picture. job: see compose() in engine/compose.js, plus { file, pic, info, type, quality, owner, maxArea, asIs (nothing to draw: copy the picture untouched) }. */
+/** The finished picture. job: see compose() in engine/compose.js, plus { file, pic, info, type, quality, owner, maxArea, asIs (nothing to draw: copy it untouched) }. */
 export async function finish(job) {
   if (job.asIs) { const b = cleanCopy(new Uint8Array(await job.file.arrayBuffer()), job.type); if (b) return { bytes: b, type: job.type, crc: crc32(b), cut: false }; }
   const cut = Math.min(1, Math.sqrt((job.maxArea || Infinity) / (job.W * job.H))), W = Math.max(1, Math.round(job.W * cut)), H = Math.max(1, Math.round(job.H * cut)), d = job.draw;
@@ -87,5 +87,5 @@ export async function headOf(file) {
   const heic = isHeicName(file.name || "", file.type), b = new Uint8Array(await file.slice(0, heic ? HEAD_BYTES * 4 : HEAD_BYTES).arrayBuffer());
   if (!heic) return readHead(b);
   let x = parseHeic(b); if (!x?.date && file.size > b.length) x = parseHeic(new Uint8Array(await file.arrayBuffer())) || x; // Samsung keeps what a photo says about itself behind the picture
-  return x ? { kind: "heic", w: x.turn & 1 ? x.h : x.w, h: x.turn & 1 ? x.w : x.h, orientation: 1, thumb: null, camera: x.camera, gps: x.gps, date: x.date } : null;
+  return x ? { kind: "heic", w: x.turn & 1 ? x.h : x.w, h: x.turn & 1 ? x.w : x.h, orientation: 1, thumb: null, camera: x.camera, gps: x.gps, geo: x.geo, date: x.date } : null;
 }

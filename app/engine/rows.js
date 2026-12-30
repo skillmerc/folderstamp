@@ -22,8 +22,10 @@ export function layoutRows(ratios, width, target, gap, maxH = Infinity) {
   return { boxes, height: y - gap };
 }
 
-/** The row height that shows everything at once when that is comfortable, else a good size to browse at. */
+/** The row height that shows all at once when that is comfortable, else a good size to browse at. */
 export function aimFor(ratios, width, room, phone) {
   const total = ratios.reduce((s, x) => s + x, 0) || 1, all = Math.sqrt((width * room) / total);
   return Math.max(phone ? 118 : 196, Math.min(ratios.length < 4 ? room : phone ? 230 : 340, all));
 }
+/** Our own photos on a phone: one (n = 1) or two in a row, so the name can be read, if that ends above the bar. */
+export const aimFew = (n, width, free) => (n === 1 && width / 1.5 < free ? width / 2.1 : n && width / 2.17 < free ? width / 2.8 : 0);

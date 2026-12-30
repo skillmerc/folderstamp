@@ -152,7 +152,7 @@ function webpClean(b) {
   }
   if (parts.length < 2) return null; const out = joinParts(parts); new DataView(out.buffer).setUint32(4, out.length - 8, true); return out;
 }
-/** An original with only its picture left, copied exactly. null when it has to be drawn again: another type, cut short, or a PNG or WebP that lies on its side. */
+/** An original with only its picture left, copied exactly. null when it must be drawn again: another type, cut short, a PNG or WebP on its side. */
 export function cleanCopy(b, type) {
   try { return type === "image/jpeg" && isJpeg(b) ? jpegClean(b) : type === "image/png" && isPng(b) ? pngClean(b) : type === "image/webp" && isWebp(b) ? webpClean(b) : null; } catch { return null; }
 }

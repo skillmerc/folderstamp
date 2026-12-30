@@ -1,6 +1,6 @@
-// One photo, large. The mark can be picked up and put anywhere; it pulls gently towards the edges and the middle. A move
-// belongs to this photo until "Move it on all" is pressed.
-import { h, icon, glide } from "./ui.js";
+// One photo, large. The mark can be put anywhere; it pulls gently to the edges and the middle. A move is for this photo
+// until "Move it on all" is pressed.
+import { h, icon, glide, into } from "./ui.js";
 import { marginOf, spotFrom } from "../engine/mark.js";
 
 /** opts: { t, plan, paint, list(), foot() -> px kept free at the bottom, big(photo) -> Promise<url>, onSpot(photo, spot), onAll(spot), onRemove(photo), tile(photo), canRemove(photo), closed(photo) } */
@@ -39,7 +39,7 @@ export function createViewer(opts) {
     gx.style.left = `${(a.x + (lx ?? 0)) * k}px`; gx.classList.toggle("is-on", lx != null); gy.style.top = `${(a.y + (ly ?? 0)) * k}px`; gy.classList.toggle("is-on", ly != null);
     opts.onSpot(photo, spotFrom(W, H, b.w, b.h, x, y)); draw();
   }
-  hand.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); hand.focus({ preventScroll: true }); hand.setPointerCapture(e.pointerId); const b = plan.boxes[0]; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, bx: b.x, by: b.y, far: false }; el.classList.add("is-moving"); say(""); });
+  hand.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); into(hand); hand.setPointerCapture(e.pointerId); const b = plan.boxes[0]; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, bx: b.x, by: b.y, far: false }; el.classList.add("is-moving"); say(""); });
   hand.addEventListener("pointermove", (e) => { if (!drag) return; if (!e.buttons) { drop(); return; } const dx = (e.clientX - drag.x) / k, dy = (e.clientY - drag.y) / k; if (!drag.far && Math.hypot(dx, dy) * k < 3) return; drag.far = true; put(drag.bx + dx, drag.by + dy, !e.altKey); });
   const drop = () => { if (!drag) return; moved = drag.far || moved; letGo(); gx.classList.remove("is-on"); gy.classList.remove("is-on"); draw(); };
   hand.addEventListener("pointerup", drop); hand.addEventListener("pointercancel", drop);
@@ -50,7 +50,7 @@ export function createViewer(opts) {
   document.addEventListener("keydown", (e) => { if (el.hidden || e.defaultPrevented) return; if (e.key === "Escape") { e.preventDefault(); close(); } if (/^(input|select|textarea)$/i.test(e.target.tagName)) return; if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
   addEventListener("resize", () => { if (!el.hidden) draw(); });
   const named = (e, on) => { if (e) e.style.viewTransitionName = on ? "photo" : ""; };
-  function open(p) { const tile = opts.tile(p); named(tile, true); glide(() => { named(tile, false); el.hidden = false; document.body.classList.add("is-viewing"); named(pic, true); show(p); }).then(() => named(pic, false)); shut.focus({ preventScroll: true }); }
+  function open(p) { const tile = opts.tile(p); named(tile, true); glide(() => { named(tile, false); el.hidden = false; document.body.classList.add("is-viewing"); named(pic, true); show(p); into(shut); }).then(() => named(pic, false)); }
   function letGo() { if (!drag) return; try { hand.releasePointerCapture(drag.id); } catch { /* already let go */ } drag = null; el.classList.remove("is-moving"); }
   function close() { if (el.hidden) return; letGo(); const p = photo, tile = p && opts.tile(p); ticket++; named(pic, true); tile?.scrollIntoView({ block: "nearest" }); glide(() => { named(pic, false); el.hidden = true; document.body.classList.remove("is-viewing"); named(tile, true); photo = null; }).then(() => named(tile, false)); opts.closed(p); }
   return { el, open, close, draw, get photo() { return photo; }, get isOpen() { return !el.hidden; } };

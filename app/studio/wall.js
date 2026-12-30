@@ -1,10 +1,9 @@
-// The wall: every photo at once, uncropped, each already wearing its mark. The photo is an <img>; the mark is a canvas
-// over it, repainted live as the name is typed. Only tiles near the screen are painted, so 1,000 photos type as smoothly
-// as 10.
-import { h, icon, isPhone } from "./ui.js";
-import { layoutRows, aimFor } from "../engine/rows.js";
+// The wall: every photo at once, uncropped, each wearing its mark: a canvas over the <img>, repainted as the name is typed.
+// Only tiles near the screen are painted, so 1,000 photos type as smoothly as 10.
+import { h, icon, isPhone, into } from "./ui.js";
+import { layoutRows, aimFor, aimFew } from "../engine/rows.js";
 
-/** opts: { t, plan(photo) -> compose(), paint(ctx, plan, k, photo), chip(photo, plan) -> { text, to, short, out } or null, onOpen(photo), onRemove(photo), room() -> height } */
+/** opts: { t, plan(photo) -> compose(), paint(ctx, plan, k, photo), chip(photo, plan) -> { text, to, short, tiny (one or several, longest first), out } or null, onOpen(photo), onRemove(photo), room() -> height } */
 export function createWall(box, opts) {
   const tiles = new Map(), near = new Set(), dirty = new Set(); let photos = [], raf = 0, width = 0, sizes = "";
   const eye = new IntersectionObserver((list) => { for (const e of list) { const t = tiles.get(e.target.dataset.id); if (!t) continue; if (e.isIntersecting) { near.add(t); touch(t); } else { near.delete(t); t.mark.width = t.mark.height = 0; t.stale = true; } } }, { rootMargin: "500px 0px" });
@@ -22,7 +21,7 @@ export function createWall(box, opts) {
     dirty.clear();
   }
   function label(t, chip) {
-    const key = chip ? [chip.text, chip.to, chip.out, t.box.w].join() : ""; if (t.said === key) return; t.said = key; t.chip.hidden = !chip; const put = (x) => t.chip.replaceChildren(...(chip ? [chip.out ? h("s", null, x) : x].concat(chip.to && x === chip.text ? [icon("to", 12), chip.to] : []) : [])); put(chip?.text); for (const x of [chip?.short, chip?.tiny]) if (x && t.chip.scrollWidth > t.chip.clientWidth) put(x);
+    const key = chip ? [chip.text, chip.to, chip.out, t.box.w].join() : ""; if (t.said === key) return; t.said = key; t.chip.hidden = !chip; const put = (x) => t.chip.replaceChildren(...(chip ? [chip.out ? h("s", null, x) : x].concat(chip.to && x === chip.text ? [icon("to", 12), chip.to] : []) : [])); put(chip?.text); for (const x of [chip?.short].concat(chip?.tiny)) if (x && t.chip.scrollWidth > t.chip.clientWidth) put(x);
     t.open.setAttribute("aria-label", [opts.t("wall.open", { name: t.photo.name }), chip && (chip.out ? opts.t("chip.out", { what: chip.text }) : chip.to ? opts.t("chip.to", { from: chip.text, to: chip.to }) : chip.text)].filter(Boolean).join(", "));
   }
   function tile(photo) {
@@ -37,10 +36,10 @@ export function createWall(box, opts) {
     if (p.ready && !t.stamped) { t.stamped = true; t.el.classList.add("is-stamped"); }
   }
   function lay() {
-    if (!box.clientWidth) { width = 0; return; } // covered by another screen: laid out again when it is back
+    if (!box.clientWidth) { width = 0; return; } // covered: laid out when it is back
     if (!photos.length) { box.replaceChildren(); box.style.height = "0px"; return; }
     width = box.clientWidth; const phone = isPhone(), gap = phone ? 6 : 10, ratios = photos.map((p) => { const q = opts.plan(p); return q.W / q.H; }), room = opts.room();
-    const aim = aimFor(ratios, width, room, phone); let { boxes, height } = layoutRows(ratios, width, aim, gap, photos.length < 4 ? room : Infinity);
+    const aim = Math.max(phone ? aimFew(opts.few(), width, opts.room(0)) : 0, aimFor(ratios, width, room, phone)); let { boxes, height } = layoutRows(ratios, width, aim, gap, photos.length < 4 ? room : Infinity);
     if (!phone && photos[0].sample && height > room) { const k = Math.max(0.5, room / height), dx = (width * (1 - k)) / 2; ({ boxes, height } = layoutRows(ratios, width * k, aim * k, gap)); for (const b of boxes) b.x += dx; } // all eight marks show above the dock
     photos.forEach((p, i) => { const t = tiles.get(p.id), b = boxes[i]; t.box = b; Object.assign(t.el.style, { transform: `translate(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px)`, width: `${b.w.toFixed(1)}px`, height: `${b.h.toFixed(1)}px` }); t.el.style.setProperty("--i", Math.min(i, 24)); touch(t); });
     box.style.height = `${Math.ceil(height)}px`; sizes = shape();
@@ -56,6 +55,6 @@ export function createWall(box, opts) {
     /** The mark changed: repaint what can be seen; lay out again only when the pictures change shape. */
     repaint() { if (shape() !== sizes) lay(); else for (const t of near) touch(t); },
     lay, done(photo, on = true) { tiles.get(photo.id)?.el.classList.toggle("is-done", on); },
-    el: (photo) => tiles.get(photo.id)?.el, focus(photo) { tiles.get(photo.id)?.open.focus({ preventScroll: true }); },
+    el: (photo) => tiles.get(photo.id)?.el, focus(photo) { into(tiles.get(photo.id)?.open); },
   };
 }

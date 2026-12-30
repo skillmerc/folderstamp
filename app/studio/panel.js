@@ -1,6 +1,6 @@
-// "Adjust": everything that is not your name. Two short pages, Mark and Files. Nothing here has to be opened to get a
-// good result; every control shows its effect on the wall at once.
-import { h, canvas } from "./ui.js";
+// "Adjust": all that is not your name, in two short pages, Mark and Files. A good result needs none of it; every control
+// shows on the wall at once.
+import { h, canvas, into } from "./ui.js";
 import { LOOKS, FONTS, PLACES, fontCss } from "../engine/mark.js";
 import { SIZE_PRESETS, findPreset } from "../engine/sizes.js";
 import { previewNames } from "../engine/names.js";
@@ -8,7 +8,7 @@ import { previewNames } from "../engine/names.js";
 const seg = (label, items, value, on) => h("div.seg", { role: "radiogroup", "aria-label": label }, items.map(([v, text]) => h("button.seg__b", { type: "button", role: "radio", "aria-checked": String(v === value), onclick: () => on(v) }, text)));
 const row = (label, ...kids) => h("div.set", null, h("span.set__label", null, label), h("div.set__body", null, ...kids));
 
-/** opts: { t, state(), set(part, change), preview(canvas, mark), isPro(), needPro(), hasWords(), firstTwo(), marks: { list, save, load, remove } } */
+/** opts: { t, state(), set(part, change), preview(canvas, mark), isPro(), needPro(), hasWords(), firstTwo(), send(), marks: { list, save, load, remove } } */
 export function createPanel(opts) {
   const { t } = opts; let page = "mark";
   const body = h("div.panel__body"), tabs = h("div.panel__tabs", { role: "tablist" });
@@ -33,6 +33,7 @@ export function createPanel(opts) {
         same ? h("div.grid9", { role: "radiogroup", "aria-label": t("place.pick") }, PLACES.map((p) => h("button.grid9__b", { type: "button", role: "radio", "aria-checked": String(mark.place === p), "aria-label": t(`place.${p}`), "data-key": `place-${p}`, onclick: () => { opts.set("place", p); draw(); } }))) : h("span.set__say", null, t("place.autoSay")))));
     }
     if (mark.look === "frame") kids.push(h("label.tick", null, h("input", { type: "checkbox", checked: mark.camera, "data-key": "camera", onchange: (e) => set({ camera: e.target.checked }) }), h("span", null, t("adj.camera"), h("small", null, t("adj.cameraSay")))));
+    if (mark.text.trim()) kids.push(row(t("adj.team"), h("button.btn", { type: "button", "data-key": "send", onclick: () => opts.send() }, t("done.send"))));
     if (!opts.isPro()) kids.push(pro(t("pro.marks"), t("pro.marksSay")));
     else {
       const list = opts.marks.list(), nm = h("input.text", { type: "text", maxLength: 40, placeholder: t("marks.name"), "aria-label": t("marks.name"), "data-key": "mark-name", onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); keep(); } } }), keep = () => { if (opts.marks.save(nm.value)) draw(); else nm.focus(); };
@@ -59,8 +60,8 @@ export function createPanel(opts) {
     if (el.hidden) return; const key = document.activeElement?.dataset?.key, had = el.contains(document.activeElement);
     tabs.replaceChildren(...["mark", "files"].map((k) => h("button.panel__tab", { type: "button", role: "tab", "aria-selected": String(page === k), "data-key": `tab-${k}`, onclick: () => { page = k; draw(); } }, t(`adj.${k}`))));
     body.replaceChildren(...(page === "mark" ? markPage() : filesPage())); looks();
-    if (had) (key && el.querySelector(`[data-key="${key}"]`) || el.querySelector(".panel__tab"))?.focus({ preventScroll: true });
+    if (had) into(key && el.querySelector(`[data-key="${key}"]`) || el.querySelector(".panel__tab"));
   }
   const looks = () => { for (const c of body.querySelectorAll("canvas[data-look]")) opts.preview(c, c.dataset.look); };
-  return { el, draw, looks, page(p) { page = p; }, open(on = true) { el.hidden = !on; if (on) { draw(); el.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true }); } }, get isOpen() { return !el.hidden; } };
+  return { el, draw, looks, page(p) { page = p; }, open(on = true) { el.hidden = !on; if (on) { draw(); into(el.querySelector('[aria-checked="true"]')); } }, get isOpen() { return !el.hidden; } };
 }

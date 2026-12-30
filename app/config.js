@@ -2,7 +2,7 @@
 export default {
   "slug": "folderstamp",
   "name": "Folderstamp",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "freeIncludes": "Any number of photos, all four looks, every letter style, your logo, one size at a time. No mark of ours.",
   "proIncludes": "Several sizes in one save, file name patterns and a saved mark for each client or shop.",
   "prices": {

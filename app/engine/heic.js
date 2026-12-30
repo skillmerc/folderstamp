@@ -20,7 +20,7 @@ export const isHeicName = (name, type = "") => /\.(heic|heif)$/i.test(name) || /
 // standard says BT.601 at full range (MIAF 7.3.6.4). A browser left to guess takes the TV standard instead, and leaves and
 // skin come out a few steps off, so it is always told.
 const PRIMARIES = { 5: "bt470bg", 6: "smpte170m", 9: "bt2020", 12: "smpte432" }, CURVES = { 1: "bt709", 6: "smpte170m", 8: "linear", 16: "pq", 18: "hlg" }, MATRICES = { 0: "rgb", 1: "bt709", 5: "bt470bg", 9: "bt2020-ncl" };
-/** Is this colour profile Display P3? Apple and Samsung name theirs differently, so look at where its red sits: 0.515 for P3, 0.436 for sRGB. */
+/** Is this colour profile Display P3? Apple and Samsung name theirs differently, so look where its red sits: 0.515 is P3, 0.436 is sRGB. */
 function isP3(v, at, end) {
   for (let i = 0, n = at + 132 < end ? v.getUint32(at + 128) : 0; i < n && at + 144 + i * 12 <= end; i++) { const t = at + 132 + i * 12, p = at + v.getUint32(t + 4) + 8; if (cc(v, t) === "rXYZ") return p + 4 <= end && Math.abs(v.getInt32(p) / 65536 - 0.515) < 0.01; }
   return false;
@@ -93,9 +93,9 @@ export function parseHeic(buf) {
   out.codec = codecOf(out.hvcC);
   const th = refs.find((r) => r.type === "thmb" && r.to.includes(primary)), ts = th && shape(th.from), tc = th && hevc(th.from), tp = th && place(th.from);
   out.thumb = ts && tc && tp ? { w: ts.w, h: ts.h, cols: 1, tw: ts.w, th: ts.h, hvcC: tc, codec: codecOf(tc), tiles: [tp], turn: out.turn, mirror: out.mirror, p3: out.p3, colour: out.colour } : null;
-  out.camera = {}; out.gps = false; out.date = "";
+  out.camera = {}; out.gps = false; out.geo = null; out.date = "";
   const ex = [...items].find(([, i]) => i.type === "Exif"), ep = ex && place(ex[0]);
-  if (ep && ep.to <= u.length) { const t = readTiff(u, ep.from + 4 + v.getUint32(ep.from), ep.to); out.camera = t.camera; out.gps = t.gps; out.date = t.date; }
+  if (ep && ep.to <= u.length) { const t = readTiff(u, ep.from + 4 + v.getUint32(ep.from), ep.to); out.camera = t.camera; out.gps = t.gps; out.geo = t.geo; out.date = t.date; }
   return out;
 }
 
