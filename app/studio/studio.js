@@ -56,7 +56,7 @@ export function mountStudio(root, opts) {
   let keepTimer = 0; const keep = () => { clearTimeout(keepTimer); keepTimer = setTimeout(() => { if (!first.only && !guest) write(KEY, { mark: S.mark, out: S.out, copy: S.copy, dest: S.dest, logo: S.logo?.url && S.logo.url.length < LOGO_MAX ? { url: S.logo.url, mono: S.logo.mono, grey: S.logo.grey } : null }); }, 250); };
   async function wantFont(id, text = S.mark.text || "Name") { try { await document.fonts.load(fontCss(id, 40), text); } catch { /* the system font stands in */ } }
   const lettering = () => Promise.all([wantFont(S.mark.font), S.mark.look === "frame" && wantFont("typed", "Canon f/2 1/125s")]), family = (id) => /"([^"]+)"/.exec(fontCss(id, 10))[1];
-  // On a slow line a letter file can land after the first drawing: whatever was drawn with stand-in letters is drawn again.
+  // On a slow line a letter file can land after the first drawing: what was drawn with stand-in letters is drawn again.
   document.fonts.addEventListener?.("loadingdone", (e) => { const mine = [family(S.mark.font), ...(S.mark.look === "frame" ? [family("typed")] : [])]; if ([...(e.fontfaces || [])].some((f) => mine.includes(f.family.replace(/"/g, "")))) changed(); });
   // Every letter file, once the page is at rest: the internet may go off next, and Safari does not look for them in the offline copy yet.
   function everyLetter() { const go = () => (window.requestIdleCallback || ((f) => setTimeout(f, 500)))(() => { for (const f of document.fonts) if (f.status === "unloaded") f.load().catch(() => {}); }); if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true }); }
@@ -249,5 +249,5 @@ export function mountStudio(root, opts) {
   // ---- start ----
   const linked = opts.fromLink; if (linked) S.mark = linked; if (first.open) setTimeout(() => { panel.page(first.open); }, 0); fillName(); paintLogo(); paintLead(); if (first.wantLogo) makeDemo(); measure(); show(samples(), false); settle(); if (S.mark.text) opts.onName?.(name.value, S.mark.font);
   Promise.all([wantFont(S.mark.font), first.wantLogo ? document.fonts.load('600 68px "SK Geist"', t("demo.logo")).then(makeDemo, () => {}) : null, kept.logo && !linked && !first.only ? logoFrom(kept.logo) : null]).then(() => { paintLogo(); changed(); settle(); if (linked && !opts.friend) say(t("linked", { mark: linked.text.trim() }), { stay: true }); everyLetter(); });
-  return { add, say, friend, get state() { return S; }, refresh() { settle(); if (panel.isOpen) panel.draw(); changed(); }, focusName: () => into(name), setLook(look) { S.mark = cleanMark({ ...S.mark, look }); changed({ look: true }); }, setLogo, previewLook, closeup, sample: (file) => shelf.find((p) => p.src.endsWith(file)), calm: calmMotion };
+  return { add, say, friend, get state() { return S; }, refresh() { settle(); if (panel.isOpen) panel.draw(); changed(); }, focusName: () => into(name), setLook(look) { S.mark = cleanMark({ ...S.mark, look }); changed({ look: true }); }, setLogo, previewLook, closeup, sample: (file) => shelf.find((p) => p.large.endsWith(file)), calm: calmMotion };
 }
