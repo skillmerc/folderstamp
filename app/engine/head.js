@@ -21,7 +21,7 @@ export function readTiff(b, at, end) {
     if (ex) { const e = dir(u32(ex.at)).m; c.shutter = num(e.get(0x829a)); c.f = num(e.get(0x829d)); c.iso = num(e.get(0x8827)); c.focal = num(e.get(0xa405)) || num(e.get(0x920a)); out.date = str(e.get(0x9003)); }
     const gp = main.m.get(0x8825); if (gp) { const g = dir(u32(gp.at)).m;
       const deg = (e, r, minus) => { const o = u32(e.at), q = (i) => u32(o + i * 8) / (u32(o + i * 8 + 4) || 1), x = q(0) + q(1) / 60 + q(2) / 3600; return r && b[at + r.at] === minus ? -x : x; };
-      try { const lat = deg(g.get(2), g.get(1), 0x53), lon = deg(g.get(4), g.get(3), 0x57); if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon)) { out.geo = [lat, lon]; out.gps = true; } } catch { /* no place that can be read */ } }
+      try { const lat = deg(g.get(2), g.get(1), 0x53), lon = deg(g.get(4), g.get(3), 0x57); if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon)) { out.gps = true; if ([[1, "NS"], [3, "EW"]].every(([k, two]) => g.get(k) && two.includes(String.fromCharCode(b[at + g.get(k).at])))) out.geo = [lat, lon]; } } catch { /* no place that can be read */ } }
     if (main.next) { const t = dir(main.next).m, o = num(t.get(0x0201)), n = num(t.get(0x0202)); if (o && n && at + o + n <= end && b[at + o] === 0xff && b[at + o + 1] === 0xd8) out.thumb = [at + o, at + o + n]; }
   } catch { /* a broken block: what was read stands */ }
   return out;
@@ -45,7 +45,10 @@ export function readHead(b) {
     return null;
   }
   const plain = { orientation: 1, thumb: null, camera: {} }, v = new DataView(b.buffer, b.byteOffset, b.length);
-  if (b.length > 24 && b[0] === 0x89 && ascii(b, 1, 3) === "PNG") return { kind: "png", w: v.getUint32(16), h: v.getUint32(20), ...plain };
+  if (b.length > 24 && b[0] === 0x89 && ascii(b, 1, 3) === "PNG") {
+    let said = {}; for (let p = 8; p + 12 < b.length;) { const n = v.getUint32(p), k = ascii(b, p + 4, 4); if (k === "IDAT" || k === "IEND") break; if (k === "eXIf") { const { gps, geo, date, camera } = readTiff(b, p + 8, Math.min(b.length, p + 8 + n)); said = { gps, geo, date, camera }; } p += 12 + n; }
+    return { kind: "png", w: v.getUint32(16), h: v.getUint32(20), ...plain, ...said };
+  }
   if (b.length > 30 && ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 4) === "WEBP") {
     const t = ascii(b, 12, 4);
     if (t === "VP8X") return { kind: "webp", w: 1 + (b[24] | (b[25] << 8) | (b[26] << 16)), h: 1 + (b[27] | (b[28] << 8) | (b[29] << 16)), ...plain };

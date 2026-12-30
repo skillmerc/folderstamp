@@ -85,7 +85,7 @@ export async function finish(job) {
 /** The first bytes of a file: its shape and the camera's own thumbnail. HEIC is read too. */
 export async function headOf(file) {
   const heic = isHeicName(file.name || "", file.type), b = new Uint8Array(await file.slice(0, heic ? HEAD_BYTES * 4 : HEAD_BYTES).arrayBuffer());
-  if (!heic) return readHead(b);
+  if (!heic) return readHead(b) || (file.size > b.length && /\.(jpe?g|jfif)$/i.test(file.name || "") ? readHead(new Uint8Array(await file.arrayBuffer())) : null); // long notes stand in front of the picture
   let x = parseHeic(b); if (!x?.date && file.size > b.length) x = parseHeic(new Uint8Array(await file.arrayBuffer())) || x; // Samsung keeps what a photo says about itself behind the picture
   return x ? { kind: "heic", w: x.turn & 1 ? x.h : x.w, h: x.turn & 1 ? x.w : x.h, orientation: 1, thumb: null, camera: x.camera, gps: x.gps, geo: x.geo, date: x.date } : null;
 }

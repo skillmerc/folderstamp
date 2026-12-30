@@ -7,7 +7,8 @@ const TOWNS = [], R = Math.PI / 180, REACH = [1, 1.5, 2, 3, 4.5]; let y = 18000;
 for (const x of LIST.split(";")) { const n = x.length - 4, w = "+*=#".indexOf(x[0]) + 1; y -= parseInt(n < 0 ? x : x[n], 36); if (n > 0) TOWNS.push([x.slice(w ? 1 : 0, n), y / 100 - 90, parseInt(x.slice(n + 1), 36) / 100 - 180, REACH[w]]); }
 export const COUNT = TOWNS.length;
 
-/** The town a photo taken at [latitude, longitude] belongs to: { name, km }. The nearest one, where a big city counts as nearer than its
+/** The town a photo taken at [latitude, longitude] belongs to: { name, km, off }, off being the way left to it with its size taken
+ *  into account. The nearest one, where a big city counts as nearer than its
  *  middle is (up to 14 km): the Eiffel Tower is in Paris, though the middle of Neuilly is closer. It starts at the photo's own latitude
  *  and walks north and south until no better town is possible, so an album of 500 holds nothing up. */
 export function near([lat, lon]) {
@@ -17,5 +18,5 @@ export function near([lat, lon]) {
     const a = up < 0 ? Infinity : (TOWNS[up][1] - lat) * R * 6371, b = down < TOWNS.length ? (lat - TOWNS[down][1]) * R * 6371 : Infinity, y = Math.min(a, b); if (!(Math.max(y / 4.5, y - 14) < d)) break;
     const p = a <= b ? TOWNS[up--] : TOWNS[down++], x = ((((p[2] - lon + 540) % 360) + 360) % 360 - 180) * R * Math.cos(((p[1] + lat) / 2) * R) * 6371, k = Math.hypot(x, y), e = Math.max(k / p[3], k - 4 * (p[3] - 1)); if (e < d) { d = e; km = k; best = p; }
   }
-  return { name: best[0], km };
+  return { name: best[0], km, off: d };
 }

@@ -13,6 +13,7 @@ Folderstamp is a web app that works on whole folders of photos inside the browse
 - [Bulk image resizer: resize a whole folder, free](https://folderstamp.skillmerc.com/bulk-image-resizer/): Resize hundreds of photos at once, by long side or to an exact square, portrait or story. Free, no sign-up, and nothing is uploaded.
 - [HEIC to JPG in bulk, free, without uploading](https://folderstamp.skillmerc.com/heic-to-jpg/): Turn a folder of iPhone HEIC photos into JPG on your own device. Free, no limit, no sign-up. The location is removed and nothing is uploaded.
 - [Remove location and metadata from photos, free](https://folderstamp.skillmerc.com/remove-photo-metadata/): Clean a whole folder of photos before you share it: location, camera serial numbers and dates removed. Free, on your own device, nothing uploaded.
+- [Add a date stamp to photos in bulk, free](https://folderstamp.skillmerc.com/date-stamp-on-photos/): Print the date each photo was taken on a whole folder at once, plain or like an old film camera, with time and town if you like. Free, nothing uploaded.
 - [Put a signature on your photos, free](https://folderstamp.skillmerc.com/signature-on-photos/): Type your name, see it as a signature on every photo, and save the whole set. Or use your own signature as a picture. Free, nothing uploaded.
 
 ## More

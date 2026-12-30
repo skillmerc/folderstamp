@@ -13,7 +13,7 @@ export const STRINGS = {
   "undo": "Undo", "close": "Close",
 
   // the wall
-  "crowd.one": "1 photo", "crowd.count": "{n} photos", "crowd.add": "Add more", "crowd.over": "Start over", "crowd.gpsOne": "1 of them says where it was taken", "crowd.gps": "{n} of them say where they were taken", "crowd.towns": ": {towns}", "crowd.townsMore": ": {towns} and {n} more",
+  "crowd.one": "1 photo", "crowd.count": "{n} photos", "crowd.add": "Add more", "crowd.over": "Start over", "crowd.gpsOne": "1 of them says where it was taken", "crowd.gps": "{n} of them say where they were taken", "crowd.towns": ": {towns}", "crowd.townsMore": ": {towns} and {n} more", "crowd.noDateOne": "No date found in 1 of them", "crowd.noDate": "No date found in {n} of them",
   "wall.label": "Your photos", "wall.open": "Open {name}", "wall.out": "Leave out {name}", "wall.outShort": "Leave out",
   "tile.heic": "HEIC: this browser cannot open it", "tile.bad": "Could not be opened, so it is left out",
 
@@ -21,7 +21,7 @@ export const STRINGS = {
   "dock.label": "Your mark", "dock.name": "Type your name", "dock.nameToo": "Add words too", "dock.orName": "Or your name", "dock.nameLabel": "The name to put on your photos",
   "dock.copy": "Copyright sign in front of the name", "dock.folder": "Folder",
   "lead.name": "Add a name", "lead.nameShort": "Name", "lead.size": "New size", "lead.type": "File type", "lead.save": "Save as {type}", "lead.keep": "Keep the file type", "lead.clean": "Removes location, date and camera", "lead.cleanShort": "Removes location and date",
-  "chip.kept": "{from}, kept", "chip.to": "{from} to {to}", "chip.place": "location", "chip.near": "near {town}", "chip.far": "{km} km from {town}", "chip.date": "date", "chip.out": "{what}, removed",
+  "chip.kept": "{from}, kept", "chip.to": "{from} to {to}", "chip.noDate": "No date found", "chip.place": "location", "chip.near": "near {town}", "chip.far": "{km} km from {town}", "chip.date": "date", "chip.out": "{what}, removed",
   "go.choose": "Choose photos", "go.save.one": "Save 1 photo", "go.save": "Save {n} photos",
   "drop.photos": "Drop your photos", "drop.logo": "Drop your logo",
 
@@ -40,7 +40,7 @@ export const STRINGS = {
   "save.how": "Other ways to save", "save.beside": "Beside my photos", "save.besideSay": "In a new folder inside {name}", "save.folder": "Into a folder", "save.folderSay": "A new folder, where you choose",
   "save.zip": "As one ZIP", "save.zipSay": "Goes to your Downloads", "save.no": "That folder cannot be written to.", "save.zipNow": "Save a ZIP",
   "save.at": "{done} of {n}", "save.stop": "Stop saving", "save.photos": "Share or save", "save.broken": "The photos could not be written. The disk may be full, or the folder has moved.",
-  "ask.name": "Type your name first, or save them without a mark.", "ask.logo": "Add your logo first, or save them without a mark.", "ask.plain": "Save without",
+  "ask.name": "Type your name first, or save them without a mark.", "ask.noDate": "These photos carry no date or place that can be read, so nothing would be printed.", "ask.noTowns": "The list of towns could not be loaded, so no town is printed. Try again with the internet on.", "ask.logo": "Add your logo first, or save them without a mark.", "ask.plain": "Save without",
   "done.one": "1 photo saved", "done.n": "{n} photos saved", "done.folder": "in {name}.", "done.zip": "as one ZIP in Downloads.", "done.file": "in your Downloads.",
   "done.clean": "Location, date and camera removed.", "done.next": "Next set", "done.send": "Share this mark", "done.tell": "Tell a friend", "done.friend": "Show a friend", "done.none": "None of these could be saved. Try fewer photos at once.",
   "done.missOne": "{name} could not be saved.", "done.miss": "{n} could not be saved.", "done.cut": "{n} were too large for this device and are saved a little smaller.", "done.cutOne": "1 was too large for this device and is saved a little smaller.",
@@ -62,9 +62,11 @@ export const STRINGS = {
 
   // adjust: the mark
   "adj.team": "Team", "adj.title": "Adjust", "adj.mark": "Mark", "adj.files": "Files", "adj.look": "Look", "adj.size": "Size", "adj.strength": "Strength", "adj.font": "Letters", "adj.ink": "Ink", "adj.ownColour": "Your own colour", "adj.place": "Place",
+  "adj.told": "From the photo", "told.": "Nothing", "told.d": "Date", "told.dt": "Date and time", "told.dp": "Date and town", "told.dtp": "Date, time and town", "told.p": "Town", "told.film": "Old camera date", "told.near": "near {town}", "demo.town": "Your town",
+  "adj.day": "Written as", "day.film": "{x}, like an old camera",
   "adj.camera": "Camera settings", "adj.cameraSay": "Read from each photo. Where there are none, only your name shows.",
   "look.corner": "Corner", "look.across": "Across", "look.repeat": "Repeat", "look.frame": "Border",
-  "font.clean": "Clean", "font.classic": "Classic", "font.signature": "Signature", "font.poster": "Poster", "font.round": "Round", "font.typed": "Typed",
+  "font.clean": "Clean", "font.classic": "Classic", "font.signature": "Signature", "font.poster": "Poster", "font.round": "Round", "font.typed": "Typed", "font.film": "Old camera",
   "ink.auto": "White or black, whichever reads", "ink.light": "White", "ink.dark": "Black", "ink.autoSay": "Chosen for each photo",
   "place.auto": "Best spot", "place.same": "Same spot", "place.autoSay": "Bottom right, unless another spot is much calmer.", "place.pick": "Where on the photo",
   "place.tl": "Top left", "place.tc": "Top middle", "place.tr": "Top right", "place.ml": "Left", "place.mc": "Middle", "place.mr": "Right", "place.bl": "Bottom left", "place.bc": "Bottom middle", "place.br": "Bottom right",

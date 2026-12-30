@@ -16,13 +16,13 @@ export function createWall(box, opts) {
       Object.assign(t.img.style, { width: `${t.photo.w * scale}px`, height: `${t.photo.h * scale}px`, left: `${-d.sx * scale}px`, top: `${-d.sy * scale}px` });
       t.el.style.background = p.ground || "";
       const W = Math.round(t.box.w * dpr), H = Math.round(t.box.h * dpr); if (t.mark.width !== W || t.mark.height !== H) { t.mark.width = W; t.mark.height = H; }
-      const c = t.mark.getContext("2d"); c.clearRect(0, 0, W, H); opts.paint(c, p, W / p.W, t.photo); t.stale = false; label(t, opts.chip(t.photo, p));
+      const c = t.mark.getContext("2d"); c.clearRect(0, 0, W, H); opts.paint(c, p, W / p.W, t.photo); t.stale = false; label(t, opts.chip(t.photo, p), p.words);
     }
     dirty.clear();
   }
-  function label(t, chip) {
-    const key = chip ? [chip.text, chip.to, chip.out, t.box.w].join() : ""; if (t.said === key) return; t.said = key; t.chip.hidden = !chip; const put = (x) => t.chip.replaceChildren(...(chip ? [chip.out ? h("s", null, x) : x].concat(chip.to && x === chip.text ? [icon("to", 12), chip.to] : []) : [])); put(chip?.text); for (const x of [chip?.short].concat(chip?.tiny)) if (x && t.chip.scrollWidth > t.chip.clientWidth) put(x);
-    t.open.setAttribute("aria-label", [opts.t("wall.open", { name: t.photo.name }), chip && (chip.out ? opts.t("chip.out", { what: chip.text }) : chip.to ? opts.t("chip.to", { from: chip.text, to: chip.to }) : chip.text)].filter(Boolean).join(", "));
+  function label(t, chip, words) {
+    const key = [words, ...(chip ? [chip.text, chip.to, chip.out, t.box.w] : [])].join(); if (t.said === key) return; t.said = key; t.chip.hidden = !chip; const put = (x) => t.chip.replaceChildren(...(chip ? [chip.out ? h("s", null, x) : x].concat(chip.to && x === chip.text ? [icon("to", 12), chip.to] : []) : [])); put(chip?.text); for (const x of [chip?.short].concat(chip?.tiny)) if (x && t.chip.scrollWidth > t.chip.clientWidth) put(x);
+    t.open.setAttribute("aria-label", [opts.t("wall.open", { name: t.photo.name }), words, chip && (chip.out ? opts.t("chip.out", { what: chip.text }) : chip.to ? opts.t("chip.to", { from: chip.text, to: chip.to }) : chip.text)].filter(Boolean).join(", "));
   }
   function tile(photo) {
     const img = h("img", { alt: "", decoding: "async", draggable: false }), mark = h("canvas.tile__mark"), clip = h("span.tile__clip", null, img), chip = h("span.tile__chip", { hidden: true, "aria-hidden": "true" });

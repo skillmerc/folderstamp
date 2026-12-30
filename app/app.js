@@ -54,7 +54,7 @@ licence.validate().then(() => { paintPlan(); studio.refresh(); }, paintPlan);
 const dock = toolBox.querySelector(".dock"); let seen = true;
 function away() { dock.classList.toggle("is-away", !own && !seen); }
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; away(); }, { rootMargin: "-120px 0px -30% 0px" }).observe(toolBox.querySelector(".wall"));
-if ($("below")) below = mountBelow($("below"), studio, { onLook: (look) => { studio.setLook(look); scrollTo({ top: 0, behavior: studio.calm() ? "auto" : "smooth" }); } });
+if ($("below")) { const up = () => scrollTo({ top: 0, behavior: studio.calm() ? "auto" : "smooth" }); below = mountBelow($("below"), studio, { onLook: (look) => { studio.setLook(look); up(); }, onDay: (told, day) => { studio.setDay(told, day); up(); } }); }
 if (isPhone() && navigator.share && $("friend")) $("friend").querySelector("button").textContent = t("friend.send");
 $("friend")?.addEventListener("submit", (e) => { e.preventDefault(); const who = $("friend-name"); if (!studio.friend(who.value, (x) => { $("friend-say").textContent = x; })) who.focus(); });
 document.querySelectorAll("[data-choose]").forEach((b) => b.addEventListener("click", () => { scrollTo({ top: 0 }); toolBox.querySelector(".go").click(); }));

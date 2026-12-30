@@ -19,7 +19,7 @@ export function makePool(size, room = Infinity) {
       if (!w.ready) { inline = true; if (j) { waiting.delete(w.job); queue.unshift(j); } } else { if (j) { waiting.delete(w.job); j.no(new Error("worker")); } const n = start(); n.postMessage({ kind: "pics", job: pics }); idle.push(n); } next(); };
     return w;
   };
-  const runHere = async () => { if (busy) return; busy = true; while (queue.length) { const j = queue.shift(); if (j.signal?.aborted) { j.no(new Error("stopped")); continue; } try { j.ok(j.kind === "look" ? await work.look(j.job) : await work.finish({ ...j.job, pic: j.job.picKey ? pics[j.job.picKey] : null })); } catch (e) { j.no(e); } } busy = false; };
+  const runHere = async () => { if (busy) return; busy = true; while (queue.length) { const j = queue.shift(); if (j.signal?.aborted) { j.no(new Error("stopped")); continue; } try { j.ok(j.kind === "look" ? await work.look(j.job) : await work.finish({ ...j.job, pic: j.job.picKey ? pics[j.job.picKey] : j.job.pic })); } catch (e) { j.no(e); } } busy = false; };
   function next() {
     if (inline) { runHere(); return; }
     while (queue.length) {

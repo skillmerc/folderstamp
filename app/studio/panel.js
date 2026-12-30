@@ -1,9 +1,10 @@
 // "Adjust": all that is not your name, in two short pages, Mark and Files. A good result needs none of it; every control
 // shows on the wall at once.
 import { h, canvas, into } from "./ui.js";
-import { LOOKS, FONTS, PLACES, fontCss } from "../engine/mark.js";
+import { LOOKS, FONTS, PLACES, fontCss, dayLook } from "../engine/mark.js";
 import { SIZE_PRESETS, findPreset } from "../engine/sizes.js";
 import { previewNames } from "../engine/names.js";
+import { toldLine, TOLD, DAYS } from "../engine/told.js";
 
 const seg = (label, items, value, on) => h("div.seg", { role: "radiogroup", "aria-label": label }, items.map(([v, text]) => h("button.seg__b", { type: "button", role: "radio", "aria-checked": String(v === value), onclick: () => on(v) }, text)));
 const row = (label, ...kids) => h("div.set", null, h("span.set__label", null, label), h("div.set__body", null, ...kids));
@@ -20,7 +21,9 @@ export function createPanel(opts) {
     kids.push(h("div.looks", { role: "radiogroup", "aria-label": t("adj.look") }, LOOKS.map((k) => { const c = canvas(208, 144); c.dataset.look = k; return h("button.looks__b", { type: "button", role: "radio", "aria-checked": String(mark.look === k), "data-key": `look-${k}`, onclick: () => { set({ look: k }); draw(); } }, c, t(`look.${k}`)); })));
     kids.push(slider(t("adj.size"), mark.size[mark.look], (v) => set({ size: { ...mark.size, ...opts.state().mark.size, [opts.state().mark.look]: v } }), "size"));
     if (mark.look !== "frame") kids.push(slider(t("adj.strength"), mark.strength[mark.look], (v) => set({ strength: { ...opts.state().mark.strength, [opts.state().mark.look]: Math.max(5, v) } }), "strength"));
-    if (opts.hasWords()) kids.push(row(t("adj.font"), h("div.fonts", { role: "radiogroup", "aria-label": t("adj.font") }, FONTS.map((f) => { const b = h("button.fonts__b", { type: "button", role: "radio", "aria-checked": String(mark.font === f.id), "aria-label": t(`font.${f.id}`), title: t(`font.${f.id}`), "data-key": `font-${f.id}`, onclick: () => { set({ font: f.id }); draw(); } }, (f.caps ? (mark.text.trim() || "Name").toUpperCase() : mark.text.trim() || "Name").replace(/^[\s\u00a9]+/, "").split(/\s+/)[0].slice(0, 9)); b.style.font = fontCss(f.id, 15 * Math.min(1.45, f.scale) * Math.min(1, (f.id === "signature" ? 6 : 7) / b.textContent.length)); return b; }))));
+    if (opts.hasWords()) kids.push(row(t("adj.font"), h("div.fonts", { role: "radiogroup", "aria-label": t("adj.font") }, FONTS.filter((f) => !f.gap || mark.font === f.id).map((f) => { const b = h("button.fonts__b", { type: "button", role: "radio", "aria-checked": String(mark.font === f.id), "aria-label": t(`font.${f.id}`), title: t(`font.${f.id}`), "data-key": `font-${f.id}`, onclick: () => { set({ font: f.id }); draw(); } }, (f.caps ? (mark.text.trim() || "Name").toUpperCase() : mark.text.trim() || "Name").replace(/^[\s\u00a9]+/, "").split(/\s+/)[0].slice(0, 9)); b.style.font = fontCss(f.id, 15 * Math.min(1.45, f.scale) * Math.min(1, (f.id === "signature" ? 6 : 7) / b.textContent.length)); return b; }))));
+    const choose = (label, key, value, items) => { const s = h("select.pick", { "aria-label": label, "data-key": key, onchange: () => { set(key === "day" ? dayLook(opts.state().mark, s.value) : { [key]: s.value }); draw(); } }, items.map(([v, text]) => h("option", { value: v, selected: v === value }, text))); return s; }, now = { date: "2026:03:12 09:41:00" };
+    kids.push(row(t("adj.told"), choose(t("adj.told"), "told", mark.told, (opts.state().lead === "date" ? TOLD : ["", ...TOLD]).map((k) => [k, t(`told.${k}`)])), mark.told.includes("d") ? choose(t("adj.day"), "day", mark.day, DAYS.map((k) => { const x = toldLine(now, { told: "d", day: k }); return [k, k === "film" ? t("day.film", { x }) : x]; })) : null));
     if (!logo || logo.mono || opts.hasWords()) {
       const custom = !["auto", "#ffffff", "#121215"].includes(mark.color), pick = h("input.swatch__pick", { type: "color", value: custom ? mark.color : "#c8381a", "aria-label": t("adj.ownColour"), oninput: () => set({ color: pick.value }), onchange: () => draw() });
       const dot = (v, cls, text) => h(`button.swatch.${cls}`, { type: "button", role: "radio", "aria-checked": String(mark.color === v), "aria-label": text, title: text, "data-key": `ink-${cls}`, onclick: () => { set({ color: v }); draw(); } });

@@ -3,6 +3,8 @@
 // Every length follows the photo: base = the square root of its area, so a mark reads the same on a portrait and a
 // landscape shot, and on a phone photo and a 45-megapixel one.
 
+import { TOLD, DAYS, TURNED } from "./told.js";
+
 export const FONTS = Object.freeze([
   { id: "clean", family: "SK Geist", weight: 600, scale: 1, track: -0.01 },
   { id: "classic", family: "FS Classic", weight: 400, scale: 1.18, track: 0, boost: 1.16 },
@@ -10,14 +12,16 @@ export const FONTS = Object.freeze([
   { id: "poster", family: "FS Poster", weight: 400, scale: 1.16, track: 0.04, caps: true },
   { id: "round", family: "FS Round", weight: 500, scale: 1.02, track: 0 },
   { id: "typed", family: "SK Geist Mono", weight: 500, scale: 0.9, track: -0.02 },
+  { id: "film", family: "FS Film", weight: 700, scale: 1, track: 0, caps: true, boost: 1.35, stroke: 0.025, gap: "   ", ink: "#ff9433", glow: "#ff4600" },
 ]);
-// boost: how much larger a style is set to look as large as the plain one; stroke: a little extra ink for hairline scripts.
+// boost: how much larger a style is set to look as large as the plain one; stroke: a little extra ink for hairline scripts; gap: how wide a space is, in letters where one is a sliver;
+// ink and glow: what an old camera's date shines in, and round it.
 export const LOOKS = Object.freeze(["corner", "across", "repeat", "frame"]);
 export const PLACES = Object.freeze(["tl", "tc", "tr", "ml", "mc", "mr", "bl", "bc", "br"]);
 export const LIGHT = "#ffffff", DARK = "#121215";
 
 export const DEFAULT_MARK = Object.freeze({
-  text: "", font: "clean", look: "corner", color: "auto", place: "auto", camera: true,
+  text: "", font: "clean", look: "corner", color: "auto", place: "auto", camera: true, told: "", day: "",
   size: Object.freeze({ corner: 40, across: 56, repeat: 34, frame: 40 }),
   strength: Object.freeze({ corner: 92, across: 40, repeat: 34, frame: 100 }),
 });
@@ -37,11 +41,14 @@ export function cleanMark(m) {
     font: FONTS.some((f) => f.id === o.font) ? o.font : D.font,
     look: LOOKS.includes(o.look) ? o.look : D.look,
     color: /^#[0-9a-f]{6}$/i.test(o.color ?? "") ? o.color.toLowerCase() : "auto",
-    place, camera: o.camera !== false,
+    place, camera: o.camera !== false, told: TOLD.includes(o.told) ? o.told : "", day: DAYS.includes(o.day) ? o.day : "",
     size: Object.fromEntries(LOOKS.map((k) => [k, pct(o.size?.[k], D.size[k])])),
     strength: Object.fromEntries(LOOKS.map((k) => [k, Math.max(5, pct(o.strength?.[k], D.strength[k]))])),
   };
 }
+
+/** What changes with the way a day is written. As old cameras did it, their digits, their orange and their corner come along, and go again with it. */
+export const dayLook = (mark, day) => (day === "film" ? { day, look: "corner", font: "film", color: fontOf("film").ink, place: "br" } : mark.font === "film" ? { day, font: "clean", color: "auto", place: "auto" } : { day });
 
 /** Some styles look less large than their box: they are set larger to match. */
 export const boostOf = (mark) => (FONTS.find((f) => f.id === mark.font) || FONTS[0]).boost || 1;
@@ -129,12 +136,12 @@ export function finishedSize(W, H, mark) {
 
 // ---- drawing ----
 const fontOf = (id) => FONTS.find((f) => f.id === id) || FONTS[0];
-export const fontCss = (id, px) => { const f = fontOf(id); return `${f.weight} ${px}px "${f.family}", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif`; };
-const words = (mark) => { const s = mark.text.trim(); return fontOf(mark.font).caps ? s.toLocaleUpperCase() : s; };
+export const fontCss = (id, px) => { const f = fontOf(id); return `${f.weight} ${px}px "${f.family}",${f.glow ? ' "SK Geist",' : ""} system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif`; };
+const words = (mark) => { const s = mark.text.trim(), f = fontOf(mark.font), x = f.caps ? s.toLocaleUpperCase() : s; return f.gap ? x.replace(/ /g, f.gap) : x; };
 const isLight = (hex) => { const n = parseInt(hex.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) > 140; };
 
 /** Is there anything to stamp? */
-export const hasMark = (mark, logo) => !!(mark.text.trim() || logo);
+export const hasMark = (mark, logo) => !!(mark.text.trim() || logo || mark.told);
 
 /** The words at a given height, or null: { width, up, down, px } (up and down are fixed per font: typing never makes the mark jump). */
 function measure(ctx, mark, height) {
@@ -145,7 +152,7 @@ function measure(ctx, mark, height) {
   if ("textRendering" in ctx) ctx.textRendering = "geometricPrecision"; if ("fontKerning" in ctx) ctx.fontKerning = "normal"; // letters land where they were measured, at any size
   const ref = ctx.measureText(f.caps ? "HX" : "Hdgpy"), m = ctx.measureText(s);
   const up = ref.actualBoundingBoxAscent, down = f.caps ? 0 : ref.actualBoundingBoxDescent;
-  return { s, px, up, down, left: m.actualBoundingBoxLeft, width: Math.max(1, m.actualBoundingBoxLeft + m.actualBoundingBoxRight) };
+  return { s, px, up, down, left: m.actualBoundingBoxLeft, width: Math.max(1, m.actualBoundingBoxLeft + m.actualBoundingBoxRight, TURNED.test(s) ? m.width : 0) }; // Firefox boxes only the widest piece of a mixed line
 }
 
 /** width / height of the whole mark: words, a logo, or a logo with the words beside it. */
@@ -162,33 +169,35 @@ export function markRatio(ctx, mark, logo) {
  */
 export function rasterMark(make, mark, logo, tone, width, { shadow = true } = {}) {
   const probe = make(8, 8).getContext("2d"), ratio = markRatio(probe, mark, logo);
-  const w = Math.max(4, Math.min(4096, Math.round(width))), h = Math.max(2, Math.round(w / ratio)), pad = Math.ceil(Math.min(h * 0.45, w * 0.2, 96)) + 2;
+  const w = Math.max(4, Math.min(4096, Math.round(width))), tall = w / ratio, h = Math.max(2, Math.round(tall)), pad = Math.ceil(Math.min(h * 0.45, w * 0.2, 96)) + 2; // drawn at the exact height: rounded, a long line lost its end
   const c = make(w + 2 * pad, h + 2 * pad), ctx = c.getContext("2d");
   const ink = tone === "light" ? LIGHT : tone === "dark" ? DARK : tone, light = tone === "light" || (tone !== "dark" && isLight(ink));
   ctx.imageSmoothingQuality = "high";
-  const t0 = measure(ctx, mark, 100), th = logo ? h / 1.9 : h;
+  const t0 = measure(ctx, mark, 100), th = logo ? tall / 1.9 : tall;
   const drawInk = () => {
     let x = pad;
     if (logo) {
-      const lh = h, lw = logo.width / logo.height * lh;
+      const lh = tall, lw = logo.width / logo.height * lh, top = pad + (h - lh) / 2;
       if (logo.tint) { // a one-colour logo takes the ink that reads on this photo
         const k = make(Math.max(1, Math.ceil(lw)), Math.max(1, Math.ceil(lh))), kx = k.getContext("2d");
         kx.imageSmoothingQuality = "high"; kx.drawImage(logo.img, 0, 0, k.width, k.height); kx.globalCompositeOperation = "source-in"; kx.fillStyle = ink; kx.fillRect(0, 0, k.width, k.height);
-        ctx.drawImage(k, x, pad, lw, lh);
-      } else ctx.drawImage(logo.img, x, pad, lw, lh);
+        ctx.drawImage(k, x, top, lw, lh);
+      } else ctx.drawImage(logo.img, x, top, lw, lh);
       x += lw + 0.5 * th;
     }
     if (t0) {
-      const t = measure(ctx, mark, (th * 100) / (t0.up + t0.down));
-      ctx.fillStyle = ink; ctx.textBaseline = "alphabetic";
-      const f = fontOf(mark.font), y = pad + (h - th) / 2 + t.up; if (f.stroke) { ctx.lineWidth = t.px * f.stroke; ctx.lineJoin = "round"; ctx.strokeStyle = ink; ctx.strokeText(t.s, x + t.left, y); ctx.shadowColor = "transparent"; }
-      ctx.fillText(t.s, x + t.left, y);
+      const own = TURNED.test(t0.s) && make(c.width, c.height), to = own ? own.getContext("2d") : ctx; // Firefox cuts a line that changes direction when it has a shadow: drawn without one, then laid down with it
+      const t = measure(to, mark, (th * 100) / (t0.up + t0.down));
+      to.fillStyle = ink; to.textBaseline = "alphabetic";
+      const f = fontOf(mark.font), y = pad + (h - th) / 2 + t.up; if (f.stroke) { to.lineWidth = t.px * f.stroke; to.lineJoin = "round"; to.strokeStyle = ink; to.strokeText(t.s, x + t.left, y); to.shadowColor = "transparent"; }
+      to.fillText(t.s, x + t.left, y); if (own) ctx.drawImage(own, 0, 0);
     }
   };
   if (shadow) {
     ctx.shadowColor = light ? "rgba(0,0,0,0.42)" : "rgba(255,255,255,0.5)"; ctx.shadowBlur = Math.min(pad * 0.8, (logo ? th * 0.5 : h) * 0.2); ctx.shadowOffsetY = light ? Math.max(0.5, h * 0.015) : 0;
   }
-  drawInk();
+  drawInk(); const lit = t0 && fontOf(mark.font);
+  if (shadow && lit?.glow) { ctx.shadowColor = ink === lit.ink ? lit.glow : ink; ctx.shadowBlur = Math.min(pad * 0.9, h * 0.5); ctx.shadowOffsetY = 0; drawInk(); }
   return { img: c, w, h, pad };
 }
 
@@ -196,7 +205,7 @@ export function rasterMark(make, mark, logo, tone, width, { shadow = true } = {}
 export function drawMark(ctx, boxes, pic, strength, k = 1, clip = null) {
   ctx.save(); if (clip) { ctx.beginPath(); ctx.rect(clip.x * k, clip.y * k, clip.W * k, clip.H * k); ctx.clip(); } ctx.globalAlpha = clamp(strength, 0, 100) / 100; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   for (const b of boxes) {
-    const s = (b.w * k) / pic.w, p = pic.pad * s, w = b.w * k + 2 * p, h = b.h * k + 2 * p;
+    const s = (b.w * k) / pic.w, p = pic.pad * s, w = b.w * k + 2 * p, h = pic.h * s + 2 * p;
     if (b.angle) { ctx.save(); ctx.translate(b.x * k, b.y * k); ctx.rotate(b.angle); ctx.drawImage(pic.img, -w / 2, -h / 2, w, h); ctx.restore(); } else ctx.drawImage(pic.img, b.x * k - w / 2, b.y * k - h / 2, w, h);
   }
   ctx.restore();
