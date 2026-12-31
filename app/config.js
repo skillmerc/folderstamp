@@ -2,7 +2,7 @@
 export default {
   "slug": "folderstamp",
   "name": "Folderstamp",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "freeIncludes": "Any number of photos, all four looks, every letter style, your logo, one size at a time. No mark of ours.",
   "proIncludes": "Several sizes in one save, file name patterns and a saved mark for each client or shop.",
   "prices": {
@@ -12,7 +12,7 @@ export default {
     "proOnce": 39,
     "appsumo": 15
   },
-  "seatsPerKey": 5,
+  "seatsPerKey": 10,
   "freemius": {
     "productId": "47414",
     "plans": {

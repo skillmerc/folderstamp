@@ -116,7 +116,7 @@ export const STRINGS = {
   "licView.back": "Back",
   "licView.gains": "Several sizes in one save, a folder for each\nFile names your way, in order or by date taken\nA saved mark for each client or shop",
   "licView.getProHint": "Opens the checkout in a new tab. Your photos stay open here.",
-  "licView.fine": `Yours for good, on up to ${APP.seatsPerKey} browsers. Full refund within 14 days. The key comes by email.`,
+  "licView.fine": `Yours for good, on up to ${APP.seatsPerKey} browsers. Full refund within 60 days. The key comes by email.`,
   "licView.price": "Plus VAT where it applies",
   "licView.haveKey": "Already have a license key?",
   "licView.keyLabel": "License key",
